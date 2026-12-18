@@ -1,0 +1,199 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
+import {
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Package,
+  X,
+} from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { authClient } from "@/lib/auth-client";
+
+const navItems = [
+  { label: "Harvests", href: "/#harvests", match: "/" },
+  { label: "Farmers", href: "/#farmers", match: "/farmers" },
+  { label: "How it works", href: "/#how-it-works", match: "/how-it-works" },
+];
+
+export function Navbar() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const { data: session, isPending } = authClient.useSession();
+
+  const user = session?.user;
+  const role = (user as { role?: string } | undefined)?.role;
+  const dashboardHref =
+    role === "operator" || role === "admin" ? "/dashboard" : "/orders";
+
+  const handleSignOut = async () => {
+    await authClient.signOut();
+    setMobileOpen(false);
+    router.push("/");
+    router.refresh();
+  };
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-border bg-background">
+      <div className="mx-auto flex h-16 max-w-350 items-center justify-between px-6 lg:px-12">
+        <Link
+          href="/"
+          className="flex items-center gap-2"
+          onClick={() => setMobileOpen(false)}
+        >
+          <span className="font-heading text-xl font-semibold tracking-logo text-primary">
+            KrishiHaat
+          </span>
+          <span className="size-2 bg-accent" aria-hidden="true" />
+        </Link>
+
+        <nav className="hidden items-center gap-8 md:flex">
+          {navItems.map((item) => {
+            const active = pathname === item.match;
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                className={`border-b-2 py-1 text-xs font-medium tracking-nav uppercase transition-colors ${
+                  active
+                    ? "border-accent text-primary"
+                    : "border-transparent text-muted-foreground hover:text-primary"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="hidden items-center gap-3 md:flex">
+          {isPending ? (
+            <span className="text-xs tracking-nav text-muted-foreground uppercase">
+              Loading
+            </span>
+          ) : user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2 rounded-sm">
+                  <span className="flex size-6 items-center justify-center rounded-sm bg-sage text-xs font-semibold text-primary">
+                    {(user.name ?? "K").charAt(0).toUpperCase()}
+                  </span>
+                  <span className="max-w-24 truncate">{user.name ?? "Account"}</span>
+                  <ChevronDown className="size-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 rounded-sm">
+                <DropdownMenuLabel className="truncate">
+                  {user.email}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => router.push(dashboardHref)}>
+                  <LayoutDashboard className="size-4" />
+                  Dashboard
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => router.push("/orders")}>
+                  <Package className="size-4" />
+                  My orders
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem variant="destructive" onSelect={handleSignOut}>
+                  <LogOut className="size-4" />
+                  Sign out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <>
+              <Button asChild variant="ghost" size="sm" className="rounded-sm">
+                <Link href="/login">Log in</Link>
+              </Button>
+              <Button asChild size="sm" className="rounded-sm px-4">
+                <Link href="/register">Get started</Link>
+              </Button>
+            </>
+          )}
+        </div>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          className="rounded-sm md:hidden"
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          aria-expanded={mobileOpen}
+          onClick={() => setMobileOpen((open) => !open)}
+        >
+          {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+        </Button>
+      </div>
+
+      {mobileOpen && (
+        <div className="border-t border-border bg-background md:hidden">
+          <nav className="mx-auto flex max-w-350 flex-col px-6 py-4">
+            {navItems.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className="border-b border-border py-3 text-sm font-medium tracking-nav text-foreground uppercase"
+              >
+                {item.label}
+              </Link>
+            ))}
+
+            <div className="mt-4 flex flex-col gap-2">
+              {user ? (
+                <>
+                  <Button
+                    variant="outline"
+                    className="rounded-sm"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      router.push(dashboardHref);
+                    }}
+                  >
+                    Dashboard
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="rounded-sm"
+                    onClick={handleSignOut}
+                  >
+                    <LogOut className="size-4" />
+                    Sign out
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button asChild variant="outline" className="rounded-sm">
+                    <Link href="/login" onClick={() => setMobileOpen(false)}>
+                      Log in
+                    </Link>
+                  </Button>
+                  <Button asChild className="rounded-sm">
+                    <Link href="/register" onClick={() => setMobileOpen(false)}>
+                      Get started
+                    </Link>
+                  </Button>
+                </>
+              )}
+            </div>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}

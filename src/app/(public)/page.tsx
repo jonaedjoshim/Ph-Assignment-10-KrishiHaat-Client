@@ -12,23 +12,6 @@ const marketImage =
 export default function Home() {
   return (
     <main className="min-h-screen bg-background text-foreground">
-      {/* Masthead */}
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-350 items-center justify-between px-6 py-5 lg:px-12">
-          <p className="font-heading text-xl font-semibold tracking-logo text-primary">
-            KrishiHaat
-          </p>
-          <nav className="hidden gap-8 text-xs font-medium tracking-nav text-muted-foreground uppercase md:flex">
-            <span>Harvests</span>
-            <span>Farmers</span>
-            <span>How it works</span>
-          </nav>
-          <p className="text-xs font-medium tracking-nav text-muted-foreground uppercase">
-            BD · 2026
-          </p>
-        </div>
-      </header>
-
       {/* Editorial hero: split, asymmetric, image overlapping a sage block */}
       <section className="mx-auto max-w-350 px-6 pt-14 pb-20 lg:px-12 lg:pt-20 lg:pb-28">
         <div className="grid items-end gap-12 lg:grid-cols-12 lg:gap-8">
@@ -102,7 +85,7 @@ export default function Home() {
       </section>
 
       {/* Split story: small image left, large type right */}
-      <section className="mx-auto max-w-350 px-6 py-24 lg:px-12 lg:py-32">
+      <section id="farmers" className="mx-auto max-w-350 px-6 py-24 lg:px-12 lg:py-32">
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
             <div
@@ -129,7 +112,7 @@ export default function Home() {
               hides behind a label.
             </p>
 
-            <ol className="mt-12 space-y-7">
+            <ol id="how-it-works" className="mt-12 space-y-7">
               {[
                 ["Choose", "Pick an open harvest batch from a crop you love."],
                 ["Reserve", "Pre-order the kilos you need at a fair, clear price."],
@@ -155,7 +138,7 @@ export default function Home() {
       </section>
 
       {/* In-season editorial spread — varied proportions, no card grid */}
-      <section className="bg-primary text-white">
+      <section id="harvests" className="bg-primary text-white">
         <div className="mx-auto max-w-350 px-6 py-20 lg:px-12 lg:py-28">
           <div className="grid gap-12 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-5">
