@@ -4,8 +4,56 @@ import { jwt } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { MongoClient } from "mongodb";
 
-const mongoUri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/krishihaat";
-const mongoClient = new MongoClient(mongoUri);
+const isProduction = process.env.NODE_ENV === "production";
+// Next.js sets NEXT_PHASE during `next build`; module-level guards must not
+// break the build when deployment env vars are injected only at runtime.
+const isBuild = process.env.NEXT_PHASE === "phase-production-build";
+const enforceRuntimeEnv = isProduction && !isBuild;
+
+const secret = process.env.BETTER_AUTH_SECRET;
+if (enforceRuntimeEnv && (!secret || secret.length < 32)) {
+  throw new Error(
+    "BETTER_AUTH_SECRET must be set to at least 32 characters in production",
+  );
+}
+
+const mongoUri =
+  process.env.MONGODB_URI ||
+  (enforceRuntimeEnv ? "" : "mongodb://127.0.0.1:27017/krishihaat");
+if (enforceRuntimeEnv && !mongoUri) {
+  throw new Error("MONGODB_URI is required in production");
+}
+
+const configuredBaseURL =
+  process.env.BETTER_AUTH_URL ||
+  (enforceRuntimeEnv ? "" : "http://localhost:3000");
+if (enforceRuntimeEnv && !configuredBaseURL) {
+  throw new Error("BETTER_AUTH_URL is required in production");
+}
+const toOrigin = (value: string) => new URL(value).origin;
+const baseURL = toOrigin(configuredBaseURL);
+
+// Cache the client across hot reloads / serverless invocations.
+const globalForMongo = globalThis as typeof globalThis & {
+  krishihaatMongoClient?: MongoClient;
+};
+const mongoClient =
+  globalForMongo.krishihaatMongoClient ?? new MongoClient(mongoUri);
+globalForMongo.krishihaatMongoClient = mongoClient;
+
+const trustedOrigins = Array.from(
+  new Set(
+    [
+      baseURL,
+      process.env.NEXT_PUBLIC_APP_URL,
+      ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS?.split(",") ?? []).map(
+        (origin) => origin.trim(),
+      ),
+    ]
+      .filter((origin): origin is string => Boolean(origin))
+      .map(toOrigin),
+  ),
+);
 
 const googleProvider =
   process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
@@ -18,20 +66,15 @@ const googleProvider =
     : {};
 
 export const auth = betterAuth({
-  baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
-  secret:
-    process.env.BETTER_AUTH_SECRET ||
-    "dev-only-secret-change-me-please-use-32chars",
-  trustedOrigins: [
-    process.env.BETTER_AUTH_URL || "http://localhost:3000",
-    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
-  ],
+  baseURL,
+  secret: secret || "dev-only-secret-change-me-please-use-32chars",
+  trustedOrigins,
 
   database: mongodbAdapter(mongoClient.db(), { client: mongoClient }),
 
   emailAndPassword: {
     enabled: true,
-    minPasswordLength: 6,
+    minPasswordLength: 8,
   },
 
   socialProviders: googleProvider,
