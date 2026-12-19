@@ -1,8 +1,14 @@
+import dns from "node:dns";
+
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { MongoClient } from "mongodb";
+
+// Local resolvers can refuse MongoDB Atlas SRV lookups (querySrv ECONNREFUSED).
+// Use public resolvers so BetterAuth's MongoClient can reach the cluster.
+dns.setServers(["8.8.8.8", "8.8.4.4", "1.1.1.1"]);
 
 const isProduction = process.env.NODE_ENV === "production";
 // Next.js sets NEXT_PHASE during `next build`; module-level guards must not
