@@ -1,9 +1,11 @@
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { Button } from "@/components/ui/button";
+import { getServerSession } from "@/lib/session";
+
+import { PreorderForm } from "./preorder-form";
 
 type CropRef = {
   _id: string;
@@ -79,6 +81,7 @@ async function BatchDetail({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const session = await getServerSession();
   let batch: BatchItem | null;
 
   try {
@@ -198,18 +201,13 @@ async function BatchDetail({
             </dl>
           </div>
 
-          <div className="mt-10 border-t border-border pt-8">
-            <Button asChild size="lg" className="rounded-sm px-7">
-              <Link href={`/login?callback=/batches/${batch._id}`}>
-                Log in to pre-order
-                <ArrowUpRight className="size-4" />
-              </Link>
-            </Button>
-            <p className="mt-4 max-w-sm text-xs leading-6 text-muted-foreground">
-              Pre-order and payment will be available after login. Stock is
-              reserved only after a validated payment.
-            </p>
-          </div>
+          <PreorderForm
+            batchId={batch._id}
+            pricePerKg={batch.pricePerKg}
+            availableKg={batch.availableKg}
+            isLoggedIn={!!session}
+            role={session?.user.role ?? null}
+          />
         </div>
       </div>
     </main>
