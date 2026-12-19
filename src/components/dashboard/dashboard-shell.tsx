@@ -33,7 +33,7 @@ const navItems: NavItem[] = [
   { label: "Batch orders", href: "/dashboard/orders", icon: ShoppingBag, roles: ["operator"] },
   { label: "Crops", href: "/dashboard/crops", icon: Leaf, roles: ["admin"] },
   { label: "Users", href: "/dashboard/users", icon: Users, roles: ["admin"] },
-  { label: "All batches", href: "/dashboard/batches", icon: Package, roles: ["admin"] },
+  { label: "All batches", href: "/dashboard/all-batches", icon: Package, roles: ["admin"] },
   { label: "Transactions", href: "/dashboard/transactions", icon: BarChart3, roles: ["admin"] },
 ];
 
