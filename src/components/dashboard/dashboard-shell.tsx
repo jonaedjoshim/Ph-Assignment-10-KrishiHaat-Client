@@ -1,0 +1,141 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
+import {
+  BarChart3,
+  LayoutDashboard,
+  Leaf,
+  LogOut,
+  Menu,
+  Package,
+  ShoppingBag,
+  Users,
+  X,
+} from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { authClient } from "@/lib/auth-client";
+import type { AppRole } from "@/lib/session";
+
+type NavItem = {
+  label: string;
+  href: string;
+  icon: typeof LayoutDashboard;
+  roles: AppRole[];
+};
+
+const navItems: NavItem[] = [
+  { label: "Overview", href: "/dashboard", icon: LayoutDashboard, roles: ["user", "operator", "admin"] },
+  { label: "My orders", href: "/orders", icon: ShoppingBag, roles: ["user"] },
+  { label: "My batches", href: "/dashboard/batches", icon: Package, roles: ["operator"] },
+  { label: "Batch orders", href: "/dashboard/orders", icon: ShoppingBag, roles: ["operator"] },
+  { label: "Crops", href: "/dashboard/crops", icon: Leaf, roles: ["admin"] },
+  { label: "Users", href: "/dashboard/users", icon: Users, roles: ["admin"] },
+  { label: "All batches", href: "/dashboard/batches", icon: Package, roles: ["admin"] },
+  { label: "Transactions", href: "/dashboard/transactions", icon: BarChart3, roles: ["admin"] },
+];
+
+export function DashboardShell({
+  role,
+  userName,
+  children,
+}: {
+  role: AppRole;
+  userName: string;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const items = navItems.filter((item) => item.roles.includes(role));
+
+  const handleSignOut = async () => {
+    await authClient.signOut();
+    router.push("/");
+    router.refresh();
+  };
+
+  const nav = (
+    <nav className="flex flex-1 flex-col gap-1 p-4">
+      <p className="px-3 pb-3 text-label font-semibold tracking-label text-white/60 uppercase">
+        {role === "admin" ? "Admin" : role === "operator" ? "Farmer group" : "Buyer"}
+      </p>
+      {items.map((item) => {
+        const active =
+          item.href === "/dashboard"
+            ? pathname === "/dashboard"
+            : pathname.startsWith(item.href);
+        const Icon = item.icon;
+        return (
+          <Link
+            key={item.href + item.label}
+            href={item.href}
+            onClick={() => setOpen(false)}
+            className={`flex items-center gap-3 px-3 py-3 text-sm transition-colors ${
+              active
+                ? "bg-white/12 text-white"
+                : "text-white/70 hover:bg-white/8 hover:text-white"
+            }`}
+          >
+            <Icon className="size-4" />
+            {item.label}
+          </Link>
+        );
+      })}
+      <div className="mt-auto border-t border-white/15 pt-4">
+        <button
+          type="button"
+          onClick={handleSignOut}
+          className="flex w-full items-center gap-3 px-3 py-3 text-sm text-white/70 transition-colors hover:bg-white/8 hover:text-white"
+        >
+          <LogOut className="size-4" />
+          Sign out
+        </button>
+      </div>
+    </nav>
+  );
+
+  return (
+    <div className="min-h-screen bg-background lg:grid lg:grid-cols-5">
+      <aside className="hidden bg-primary text-white lg:flex lg:flex-col">
+        <div className="border-b border-white/15 px-7 py-6">
+          <Link href="/" className="font-heading text-2xl tracking-logo text-white">
+            KrishiHaat<span className="ml-2 inline-block size-2 bg-accent align-middle" />
+          </Link>
+          <p className="mt-3 truncate text-xs text-white/60">{userName}</p>
+        </div>
+        {nav}
+      </aside>
+
+      <div className="lg:col-span-4">
+        <header className="flex items-center justify-between border-b border-border bg-background px-6 py-4 lg:px-10">
+          <div className="flex items-center gap-3">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="rounded-sm lg:hidden"
+              aria-label={open ? "Close menu" : "Open menu"}
+              onClick={() => setOpen((value) => !value)}
+            >
+              {open ? <X className="size-5" /> : <Menu className="size-5" />}
+            </Button>
+            <p className="text-xs font-medium tracking-nav text-muted-foreground uppercase">
+              Dashboard
+            </p>
+          </div>
+          <Link href="/" className="text-xs font-medium tracking-nav text-primary uppercase hover:text-accent">
+            View site
+          </Link>
+        </header>
+
+        {open ? (
+          <div className="border-b border-border bg-primary text-white lg:hidden">{nav}</div>
+        ) : null}
+
+        <main className="px-6 py-10 lg:px-10 lg:py-12">{children}</main>
+      </div>
+    </div>
+  );
+}
