@@ -24,7 +24,7 @@ import {
 import { authClient } from "@/lib/auth-client";
 
 const navItems = [
-  { label: "Harvests", href: "/#harvests", match: "/" },
+  { label: "Harvests", href: "/batches", match: "/batches" },
   { label: "Farmers", href: "/#farmers", match: "/farmers" },
   { label: "How it works", href: "/#how-it-works", match: "/how-it-works" },
 ];

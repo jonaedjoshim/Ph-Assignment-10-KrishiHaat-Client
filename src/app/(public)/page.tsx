@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 
@@ -30,16 +31,19 @@ export default function Home() {
               produce reaches your door.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-4">
-              <Button size="lg" className="rounded-sm px-7">
-                Browse harvests
-                <ArrowUpRight className="size-4" />
+              <Button asChild size="lg" className="rounded-sm px-7">
+                <Link href="/batches">
+                  Browse harvests
+                  <ArrowUpRight className="size-4" />
+                </Link>
               </Button>
               <Button
+                asChild
                 size="lg"
                 variant="outline"
                 className="rounded-sm border-foreground/25 bg-transparent px-7 hover:bg-sage hover:text-primary"
               >
-                Sell your harvest
+                <Link href="/register">Sell your harvest</Link>
               </Button>
             </div>
           </div>
@@ -186,9 +190,11 @@ export default function Home() {
             <br />
             <span className="text-accent italic">Trust the harvest.</span>
           </h2>
-          <Button size="lg" className="w-fit rounded-sm px-7" variant="outline">
-            Explore open batches
-            <ArrowUpRight className="size-4" />
+          <Button asChild size="lg" className="w-fit rounded-sm px-7" variant="outline">
+            <Link href="/batches">
+              Explore open batches
+              <ArrowUpRight className="size-4" />
+            </Link>
           </Button>
         </div>
       </section>
