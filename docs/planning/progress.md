@@ -19,11 +19,13 @@ KrishiHaat is a farm-to-home harvest pre-order platform.
 - [x] Admin pages: crops, users verification, all batches, transactions.
 - [x] Operator pages: my batches, batch orders.
 - [x] User page: my orders.
-- [x] DNS fix for MongoDB Atlas SRV lookup in auth.
+- [x] DNS fix for MongoDB Atlas SRV lookup in auth — first `dns.setServers`, replaced by explicit public-resolver SRV resolution in `src/lib/mongo-uri.ts` (commit `725376c`) because local resolver `ECONNREFUSED` kept occurring under Next/Turbopack.
+- [x] Legacy dashboard routes redirect to canonical role routes (`/dashboard/admin|operator|user`, commit `1427723`); full folder/component cleanup is Phase 3 in server `docs/planning/TASK_BREAKDOWN.md`.
 - [x] Assistant chat page (`/dashboard/assistant`) with suggestions, loading/error states, follow-up context via `previousInteractionId`.
 - [x] Assistant link in dashboard sidebar for all roles.
 
 ## In Progress / Next
+- [ ] Phase 3 client cleanup: move manager components from `app/dashboard/*` to `src/components/dashboard/`, delete legacy route folders (see server TASK_BREAKDOWN).
 - [ ] Live-test assistant replies after Gemini billing/quota setup is fixed.
 - [ ] Seed/demo-friendly UX polish where needed.
 - [ ] End-to-end payment test when SSLCommerz sandbox/credentials available.
