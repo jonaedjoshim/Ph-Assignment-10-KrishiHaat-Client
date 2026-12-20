@@ -1,10 +1,22 @@
+import { Suspense } from "react";
+
+import { Skeleton } from "@/components/ui/skeleton";
 import { requireSession } from "@/lib/session";
 
 import { AssistantChat } from "./assistant-chat";
 
-export default async function AssistantPage() {
-  await requireSession("/dashboard/assistant");
+// This page reads the session (DB-backed) from the verified request.
+// Opt this segment out of instant-navigation validation (like the
+// dashboard layout already does) and stream the gated chat behind a
+// Suspense boundary inside the page itself.
+export const instant = false;
 
+async function AssistantSection() {
+  await requireSession("/dashboard/assistant");
+  return <AssistantChat />;
+}
+
+export default function AssistantPage() {
   return (
     <div>
       <p className="text-label font-semibold tracking-label text-primary uppercase">
@@ -19,7 +31,16 @@ export default async function AssistantPage() {
         orders pages.
       </p>
       <div className="mt-10 max-w-2xl">
-        <AssistantChat />
+        <Suspense
+          fallback={
+            <div aria-hidden="true">
+              <Skeleton className="h-40 w-full" />
+              <Skeleton className="mt-4 h-12 w-full" />
+            </div>
+          }
+        >
+          <AssistantSection />
+        </Suspense>
       </div>
     </div>
   );
