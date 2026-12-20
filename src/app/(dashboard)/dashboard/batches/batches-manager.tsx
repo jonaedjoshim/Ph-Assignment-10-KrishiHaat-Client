@@ -12,6 +12,12 @@ type CropRef = { _id: string; name: string; nameBn?: string };
 type Batch = {
   _id: string;
   code: string;
+  title?: string;
+  cropName?: string;
+  category?: string;
+  farmName?: string;
+  minOrderKg?: number;
+  deliveryCharge?: number;
   cropId: CropRef | string;
   district: string;
   totalKg: number;
@@ -44,6 +50,9 @@ export function BatchesManager() {
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
     cropId: "",
+    title: "",
+    minOrderKg: "5",
+    deliveryCharge: "0",
     totalKg: "",
     pricePerKg: "",
     harvestDate: "",
@@ -90,6 +99,9 @@ export function BatchesManager() {
         method: "POST",
         body: JSON.stringify({
           cropId: form.cropId,
+          title: form.title,
+          minOrderKg: Number(form.minOrderKg),
+          deliveryCharge: Number(form.deliveryCharge),
           totalKg: Number(form.totalKg),
           pricePerKg: Number(form.pricePerKg),
           harvestDate: form.harvestDate,
@@ -101,6 +113,9 @@ export function BatchesManager() {
       setBatches((current) => [res.data, ...current]);
       setForm((current) => ({
         ...current,
+        title: "",
+        minOrderKg: "5",
+        deliveryCharge: "0",
         totalKg: "",
         pricePerKg: "",
         harvestDate: "",
@@ -165,6 +180,10 @@ export function BatchesManager() {
                 ))}
               </select>
             </div>
+            <div className="space-y-2">
+              <Label htmlFor="title">Batch title</Label>
+              <Input id="title" value={form.title} onChange={(e) => setField("title", e.target.value)} className="h-10 rounded-sm" placeholder="Rajshahi Himsagar Mango, early harvest" required />
+            </div>
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="totalKg">Total kg</Label>
@@ -173,6 +192,16 @@ export function BatchesManager() {
               <div className="space-y-2">
                 <Label htmlFor="pricePerKg">Price per kg (BDT)</Label>
                 <Input id="pricePerKg" type="number" min="1" step="1" value={form.pricePerKg} onChange={(e) => setField("pricePerKg", e.target.value)} className="h-10 rounded-sm" required />
+              </div>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="minOrderKg">Minimum order (kg)</Label>
+                <Input id="minOrderKg" type="number" min="1" step="1" value={form.minOrderKg} onChange={(e) => setField("minOrderKg", e.target.value)} className="h-10 rounded-sm" required />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="deliveryCharge">Delivery charge (BDT)</Label>
+                <Input id="deliveryCharge" type="number" min="0" step="1" value={form.deliveryCharge} onChange={(e) => setField("deliveryCharge", e.target.value)} className="h-10 rounded-sm" required />
               </div>
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
@@ -226,7 +255,12 @@ export function BatchesManager() {
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div>
                         <p className="font-medium text-primary">
-                          {crop?.name ?? "Harvest"} · {batch.district}
+                          {batch.title ?? crop?.name ?? "Harvest"} · {batch.district}
+                        </p>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          {batch.cropName ?? crop?.name ?? "Harvest"}
+                          {batch.category ? ` · ${batch.category}` : ""}
+                          {batch.farmName ? ` · ${batch.farmName}` : ""}
                         </p>
                         <p className="mt-1 text-sm text-muted-foreground">
                           {batch.code} · ৳{batch.pricePerKg}/kg · {batch.availableKg}/{batch.totalKg} kg left
