@@ -12,8 +12,18 @@ type Crop = {
   name: string;
   nameBn?: string;
   category: string;
+  season?: string;
   isActive: boolean;
 };
+
+const CROP_CATEGORIES = [
+  "Fruit",
+  "Vegetable",
+  "Rice & Grain",
+  "Fish",
+  "Honey & Dairy",
+  "Spice",
+];
 
 type CropsResponse = { success: boolean; data: Crop[] };
 type CropResponse = { success: boolean; data: Crop; message?: string };
@@ -26,7 +36,8 @@ export function CropsManager() {
   const [form, setForm] = useState({
     name: "",
     nameBn: "",
-    category: "vegetable",
+    category: "Vegetable",
+    season: "",
   });
 
   const load = async () => {
@@ -58,7 +69,7 @@ export function CropsManager() {
       setCrops((current) =>
         [...current, res.data].sort((a, b) => a.name.localeCompare(b.name)),
       );
-      setForm({ name: "", nameBn: "", category: "vegetable" });
+      setForm({ name: "", nameBn: "", category: "Vegetable", season: "" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not create crop");
     } finally {
@@ -134,12 +145,22 @@ export function CropsManager() {
                 onChange={(e) => setForm((c) => ({ ...c, category: e.target.value }))}
                 className="h-10 w-full rounded-sm border border-input bg-background px-3 text-sm"
               >
-                {["vegetable", "fruit", "grain", "herb", "other"].map((value) => (
+                {CROP_CATEGORIES.map((value) => (
                   <option key={value} value={value}>
                     {value}
                   </option>
                 ))}
               </select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="season">Season (optional)</Label>
+              <Input
+                id="season"
+                value={form.season}
+                onChange={(e) => setForm((c) => ({ ...c, season: e.target.value }))}
+                className="h-10 rounded-sm"
+                placeholder="May to July"
+              />
             </div>
             {error ? <p className="text-sm text-destructive">{error}</p> : null}
             <Button type="submit" disabled={saving} className="rounded-sm">
@@ -181,6 +202,7 @@ export function CropsManager() {
                     <p className="mt-1 text-sm text-muted-foreground">
                       {crop.nameBn ? `${crop.nameBn} · ` : ""}
                       {crop.category}
+                      {crop.season ? ` · ${crop.season}` : ""}
                     </p>
                   </div>
                   <div className="flex gap-2">
