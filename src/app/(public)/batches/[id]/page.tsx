@@ -17,6 +17,12 @@ type CropRef = {
 type BatchItem = {
   _id: string;
   code: string;
+  title?: string;
+  cropName?: string;
+  category?: string;
+  farmName?: string;
+  minOrderKg?: number;
+  deliveryCharge?: number;
   cropId: CropRef | string;
   district: string;
   location?: string;
@@ -139,10 +145,11 @@ async function BatchDetail({
 
         <div className="lg:col-span-5 lg:pt-4">
           <p className="text-label font-semibold tracking-label text-primary uppercase">
-            {crop?.name ?? "Harvest"} · {batch.district}
+            {batch.cropName ?? crop?.name ?? "Harvest"}
+            {batch.category ? ` · ${batch.category}` : ""} · {batch.district}
           </p>
           <h1 className="mt-5 font-heading text-4xl leading-section tracking-heading sm:text-5xl">
-            {crop?.nameBn ?? crop?.name ?? "Open harvest"}
+            {batch.title ?? crop?.nameBn ?? crop?.name ?? "Open harvest"}
           </h1>
           <p className="mt-6 text-base leading-8 text-muted-foreground">
             {batch.description ??
@@ -167,6 +174,24 @@ async function BatchDetail({
                   available now
                 </p>
               </div>
+            </div>
+
+            <div className="mt-8">
+              <div className="flex items-center justify-between text-xs tracking-meta text-muted-foreground uppercase">
+                <span>{soldKg} kg reserved</span>
+                <span>{batch.availableKg}/{batch.totalKg} kg left</span>
+              </div>
+              <div className="mt-2 h-2 w-full bg-sage">
+                <div
+                  className="h-2 bg-accent"
+                  style={{
+                    width: `${batch.totalKg > 0 ? Math.round((batch.availableKg / batch.totalKg) * 100) : 0}%`,
+                  }}
+                />
+              </div>
+              {batch.availableKg <= 0 ? (
+                <p className="mt-2 text-xs font-semibold tracking-meta text-destructive uppercase">Sold out</p>
+              ) : null}
             </div>
 
             <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-border pt-8 text-sm">
@@ -198,15 +223,43 @@ async function BatchDetail({
                 </dt>
                 <dd className="mt-2 font-medium text-primary">{soldKg} kg</dd>
               </div>
+              <div>
+                <dt className="text-xs tracking-meta text-muted-foreground uppercase">
+                  Minimum order
+                </dt>
+                <dd className="mt-2 font-medium text-primary">{batch.minOrderKg ?? 1} kg</dd>
+              </div>
+              <div>
+                <dt className="text-xs tracking-meta text-muted-foreground uppercase">
+                  Delivery charge
+                </dt>
+                <dd className="mt-2 font-medium text-primary">৳{batch.deliveryCharge ?? 0}</dd>
+              </div>
             </dl>
+
+            <div className="mt-8 border-l-4 border-accent bg-white px-6 py-5">
+              <p className="text-xs tracking-meta text-muted-foreground uppercase">From the farm</p>
+              <p className="mt-2 font-heading text-xl text-primary">
+                {batch.farmName ?? batch.operatorName ?? "Verified farmer group"}
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {batch.operatorName ? `${batch.operatorName} · ` : ""}
+                {batch.district}
+              </p>
+            </div>
           </div>
 
           <PreorderForm
             batchId={batch._id}
             pricePerKg={batch.pricePerKg}
             availableKg={batch.availableKg}
+            minOrderKg={batch.minOrderKg ?? 1}
+            deliveryCharge={batch.deliveryCharge ?? 0}
+            harvestDate={batch.harvestDate}
             isLoggedIn={!!session}
             role={session?.user.role ?? null}
+            userName={session?.user.name}
+            userEmail={session?.user.email}
           />
         </div>
       </div>
