@@ -6,6 +6,7 @@ import { useState } from "react";
 import {
   BarChart3,
   LayoutDashboard,
+  MessageCircleQuestion,
   Leaf,
   LogOut,
   Menu,
@@ -35,6 +36,7 @@ const navItems: NavItem[] = [
   { label: "Users", href: "/dashboard/users", icon: Users, roles: ["admin"] },
   { label: "All batches", href: "/dashboard/all-batches", icon: Package, roles: ["admin"] },
   { label: "Transactions", href: "/dashboard/transactions", icon: BarChart3, roles: ["admin"] },
+  { label: "Assistant", href: "/dashboard/assistant", icon: MessageCircleQuestion, roles: ["user", "operator", "admin"] },
 ];
 
 export function DashboardShell({
