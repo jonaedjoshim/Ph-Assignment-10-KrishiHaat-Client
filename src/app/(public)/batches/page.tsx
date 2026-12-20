@@ -4,6 +4,8 @@ import { Suspense } from "react";
 
 import { Button } from "@/components/ui/button";
 
+import { BatchFilters } from "./batch-filters";
+
 type CropRef = {
   _id: string;
   name: string;
@@ -29,20 +31,54 @@ type BatchResponse = {
   success: boolean;
   items: BatchItem[];
   total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+};
+
+type SearchParams = {
+  search?: string | string[];
+  district?: string | string[];
+  sort?: string | string[];
+  order?: string | string[];
+  page?: string | string[];
 };
 
 const fallbackImage =
   "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85";
 
-async function getBatches(): Promise<BatchItem[]> {
+const first = (value: string | string[] | undefined) =>
+  Array.isArray(value) ? value[0] : value;
+
+const normalize = (params: SearchParams) => {
+  const search = (first(params.search) ?? "").trim().slice(0, 80);
+  const district = (first(params.district) ?? "").trim().slice(0, 60);
+  const sortValue = first(params.sort);
+  const sort = ["harvestDate", "pricePerKg", "createdAt"].includes(sortValue ?? "")
+    ? (sortValue as string)
+    : "harvestDate";
+  const orderValue = first(params.order);
+  const order: "asc" | "desc" = orderValue === "asc" || orderValue === "desc" ? orderValue : "desc";
+  const page = Math.max(1, Number(first(params.page) ?? "1") || 1);
+  return { search, district, sort, order, page };
+};
+
+async function getBatches(query: ReturnType<typeof normalize>): Promise<BatchResponse> {
   const base = process.env.NEXT_PUBLIC_SERVER_URL ?? "http://localhost:5000";
-  const response = await fetch(`${base}/api/batches?limit=12`, {
+  const params = new URLSearchParams();
+  params.set("limit", "12");
+  params.set("page", String(query.page));
+  params.set("sort", query.sort);
+  params.set("order", query.order);
+  if (query.search) params.set("search", query.search);
+  if (query.district) params.set("district", query.district);
+
+  const response = await fetch(`${base}/api/batches?${params.toString()}`, {
     cache: "no-store",
   });
   if (!response.ok) throw new Error("Harvests are unavailable right now");
 
-  const data = (await response.json()) as BatchResponse;
-  return data.items;
+  return (await response.json()) as BatchResponse;
 }
 
 const formatDate = (value: string) =>
@@ -69,11 +105,28 @@ function ListFallback() {
   );
 }
 
-async function BatchList({ batches }: { batches: Promise<BatchItem[]> }) {
-  let items: BatchItem[];
+function pageHref(query: ReturnType<typeof normalize>, page: number) {
+  const params = new URLSearchParams();
+  if (query.search) params.set("search", query.search);
+  if (query.district) params.set("district", query.district);
+  if (query.sort !== "harvestDate") params.set("sort", query.sort);
+  if (query.order !== "desc") params.set("order", query.order);
+  if (page > 1) params.set("page", String(page));
+  const value = params.toString();
+  return value ? `/batches?${value}` : "/batches";
+}
+
+async function BatchList({
+  batches,
+  query,
+}: {
+  batches: Promise<BatchResponse>;
+  query: ReturnType<typeof normalize>;
+}) {
+  let data: BatchResponse;
 
   try {
-    items = await batches;
+    data = await batches;
   } catch {
     return (
       <div className="border-l-4 border-destructive bg-white px-6 py-8">
@@ -87,12 +140,19 @@ async function BatchList({ batches }: { batches: Promise<BatchItem[]> }) {
     );
   }
 
+  const items = data.items;
+  const filtered = Boolean(query.search || query.district);
+
   if (items.length === 0) {
     return (
       <div className="border-l-4 border-accent bg-white px-6 py-10">
-        <p className="font-heading text-2xl text-primary">No open batches yet.</p>
+        <p className="font-heading text-2xl text-primary">
+          {filtered ? "No harvests match this search." : "No open batches yet."}
+        </p>
         <p className="mt-2 text-sm text-muted-foreground">
-          New harvests appear here as farmer groups open them.
+          {filtered
+            ? "Try a different crop name, district, or sort."
+            : "New harvests appear here as farmer groups open them."}
         </p>
       </div>
     );
@@ -100,6 +160,16 @@ async function BatchList({ batches }: { batches: Promise<BatchItem[]> }) {
 
   return (
     <div>
+      <div className="flex flex-wrap items-end justify-between gap-4 border-t border-border pt-8">
+        <p className="text-sm text-muted-foreground">
+          {data.total} {data.total === 1 ? "open harvest" : "open harvests"}
+          {filtered ? " matched" : ""}
+        </p>
+        <p className="text-xs tracking-meta text-muted-foreground uppercase">
+          Page {data.page} of {data.totalPages}
+        </p>
+      </div>
+
       {items.map((batch, index) => {
         const crop = typeof batch.cropId === "string" ? null : batch.cropId;
         const image = batch.image || crop?.image || fallbackImage;
@@ -169,11 +239,61 @@ async function BatchList({ batches }: { batches: Promise<BatchItem[]> }) {
           </article>
         );
       })}
+
+      {data.totalPages > 1 ? (
+        <div className="flex items-center justify-between gap-4 border-t border-border pt-8">
+          {data.page > 1 ? (
+            <Button asChild variant="outline" size="sm" className="rounded-sm">
+              <Link href={pageHref(query, data.page - 1)}>Previous</Link>
+            </Button>
+          ) : (
+            <span />
+          )}
+          {data.page < data.totalPages ? (
+            <Button asChild variant="outline" size="sm" className="rounded-sm">
+              <Link href={pageHref(query, data.page + 1)}>Next</Link>
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }
 
-export default function BatchesPage() {
+async function BatchesContent({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const raw = await searchParams;
+  const query = normalize({
+    ...(first(raw.search) ? { search: first(raw.search) } : {}),
+    ...(first(raw.district) ? { district: first(raw.district) } : {}),
+    ...(first(raw.sort) ? { sort: first(raw.sort) } : {}),
+    ...(first(raw.order) ? { order: first(raw.order) } : {}),
+    ...(first(raw.page) ? { page: first(raw.page) } : {}),
+  });
+
+  return (
+    <>
+      <BatchFilters
+        search={query.search}
+        district={query.district}
+        sort={query.sort}
+        order={query.order}
+      />
+      <Suspense fallback={<ListFallback />}>
+        <BatchList batches={getBatches(query)} query={query} />
+      </Suspense>
+    </>
+  );
+}
+
+export default function BatchesPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
   return (
     <main>
       <section className="mx-auto max-w-350 px-6 pt-14 pb-10 lg:px-12 lg:pt-20">
@@ -191,7 +311,7 @@ export default function BatchesPage() {
 
       <section className="mx-auto max-w-350 px-6 pb-24 lg:px-12 lg:pb-32">
         <Suspense fallback={<ListFallback />}>
-          <BatchList batches={getBatches()} />
+          <BatchesContent searchParams={searchParams} />
         </Suspense>
       </section>
     </main>
