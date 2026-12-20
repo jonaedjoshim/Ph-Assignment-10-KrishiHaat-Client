@@ -32,6 +32,7 @@ export async function requireSession(callbackPath = "/dashboard") {
 }
 
 export function roleHome(role: AppRole) {
-  if (role === "admin" || role === "operator") return "/dashboard";
-  return "/orders";
+  if (role === "admin") return "/dashboard/admin";
+  if (role === "operator") return "/dashboard/operator";
+  return "/dashboard/user";
 }
