@@ -6,7 +6,7 @@ KrishiHaat is a farm-to-home harvest pre-order platform.
 - Server: Express + TypeScript + MongoDB in separate `server/` repo.
 - Auth: BetterAuth (MongoDB adapter + JWT plugin) in client; server verifies JWT via JWKS.
 - Payment: SSLCommerz sandbox via server APIs.
-- AI: Gemini assistant planned (server-side key only; client will call server endpoint).
+- AI: Gemini assistant UI added (`/dashboard/assistant`); calls server `/api/assistant` (server-side key only). Live replies blocked until Gemini billing/quota is fixed.
 
 ## Completed
 - [x] Next.js app base + Tailwind/shadcn UI setup.
@@ -20,10 +20,11 @@ KrishiHaat is a farm-to-home harvest pre-order platform.
 - [x] Operator pages: my batches, batch orders.
 - [x] User page: my orders.
 - [x] DNS fix for MongoDB Atlas SRV lookup in auth.
+- [x] Assistant chat page (`/dashboard/assistant`) with suggestions, loading/error states, follow-up context via `previousInteractionId`.
+- [x] Assistant link in dashboard sidebar for all roles.
 
 ## In Progress / Next
-- [ ] Add/maintain client-side docs (planning/architecture notes as needed).
-- [ ] Gemini assistant UI (calls server AI endpoint) with clear error/loading states.
+- [ ] Live-test assistant replies after Gemini billing/quota setup is fixed.
 - [ ] Seed/demo-friendly UX polish where needed.
 - [ ] End-to-end payment test when SSLCommerz sandbox/credentials available.
 - [ ] Deployment (Vercel) + env verification.
