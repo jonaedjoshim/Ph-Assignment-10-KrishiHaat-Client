@@ -8,20 +8,28 @@ type CropRef = { _id: string; name?: string; nameBn?: string };
 type Batch = {
   _id: string;
   code: string;
+  title?: string;
+  cropName?: string;
+  totalKg?: number;
+  availableKg?: number;
   district: string;
   cropId: CropRef | string;
 };
 
 type Order = {
   _id: string;
-  userEmail: string;
-  userName?: string;
+  buyerEmail: string;
+  buyerName?: string;
+  buyerPhone?: string;
+  deliveryDistrict?: string;
+  deliveryAddress?: string;
   quantityKg: number;
-  unitPrice: number;
+  pricePerKg: number;
+  deliveryCharge?: number;
   totalAmount: number;
-  status: "pending" | "confirmed" | "cancelled";
-  paymentStatus: "pending" | "paid" | "failed" | "refund_pending" | "refunded";
-  phone?: string;
+  status: "pending" | "confirmed" | "dispatched" | "delivered" | "failed" | "cancelled";
+  paymentStatus: "unpaid" | "pending" | "paid" | "failed" | "refund_pending" | "refunded";
+  tranId?: string;
   createdAt: string;
 };
 
@@ -83,9 +91,9 @@ export function BatchOrders() {
 
   const batch = batches.find((item) => item._id === selected);
   const crop = batch && typeof batch.cropId === "object" ? batch.cropId : null;
-  const reservedKg = orders
-    .filter((order) => order.status !== "cancelled")
-    .reduce((sum, order) => sum + order.quantityKg, 0);
+  const paidOrders = orders.filter((order) => order.paymentStatus === "paid");
+  const kgSold = paidOrders.reduce((sum, order) => sum + order.quantityKg, 0);
+  const revenue = paidOrders.reduce((sum, order) => sum + order.totalAmount, 0);
 
   return (
     <div className="border border-border bg-white">
@@ -106,7 +114,7 @@ export function BatchOrders() {
                 typeof item.cropId === "object" ? item.cropId : null;
               return (
                 <option key={item._id} value={item._id}>
-                  {itemCrop?.name ?? "Harvest"} · {item.district} · {item.code}
+                  {item.title ?? item.cropName ?? itemCrop?.name ?? "Harvest"} · {item.district} · {item.code}
                 </option>
               );
             })}
@@ -132,9 +140,21 @@ export function BatchOrders() {
         </div>
       ) : (
         <>
+          <div className="grid gap-px border-b border-border bg-border sm:grid-cols-4">
+            {[
+              ["Total orders", String(orders.length)],
+              ["Kg sold", `${kgSold} kg`],
+              ["Kg left", `${batch.availableKg ?? "—"} kg`],
+              ["Revenue", `৳${revenue}`],
+            ].map(([label, value]) => (
+              <div key={label} className="bg-background px-6 py-4">
+                <p className="text-xs tracking-meta text-muted-foreground uppercase">{label}</p>
+                <p className="mt-1 font-heading text-xl text-primary">{value}</p>
+              </div>
+            ))}
+          </div>
           <div className="border-b border-border bg-background px-6 py-4 text-sm text-muted-foreground">
-            {crop?.name ?? "Harvest"} · {batch.district} · {reservedKg} kg reserved in{" "}
-            {orders.length} {orders.length === 1 ? "order" : "orders"}
+            {batch.title ?? batch.cropName ?? crop?.name ?? "Harvest"} · {batch.district}
           </div>
           <div className="divide-y divide-border">
             {orders.map((order) => (
@@ -142,14 +162,18 @@ export function BatchOrders() {
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <p className="font-medium text-primary">
-                      {order.userName || order.userEmail}
+                      {order.buyerName || order.buyerEmail}
                     </p>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      {order.quantityKg} kg · ৳{order.unitPrice}/kg · ৳{order.totalAmount}
-                      {order.phone ? ` · ${order.phone}` : ""}
+                      {order.quantityKg} kg · ৳{order.pricePerKg}/kg
+                      {order.deliveryCharge ? ` + ৳${order.deliveryCharge}` : ""} · ৳{order.totalAmount}
+                      {order.buyerPhone ? ` · ${order.buyerPhone}` : ""}
+                    </p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {[order.deliveryDistrict, order.deliveryAddress].filter(Boolean).join(" · ")}
                     </p>
                     <p className="mt-1 text-xs tracking-meta text-muted-foreground uppercase">
-                      {formatDate(order.createdAt)} · {order._id}
+                      {formatDate(order.createdAt)} · {order.tranId ?? order._id}
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">

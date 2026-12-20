@@ -17,12 +17,37 @@ type BatchRef = {
 type Order = {
   _id: string;
   batchId: BatchRef | string;
+  batchTitle?: string;
+  cropName?: string;
+  farmName?: string;
+  image?: string;
+  harvestDate?: string;
+  tranId?: string;
   quantityKg: number;
-  unitPrice: number;
+  pricePerKg: number;
+  deliveryCharge?: number;
   totalAmount: number;
-  status: "pending" | "confirmed" | "cancelled";
-  paymentStatus: "pending" | "paid" | "failed" | "refund_pending" | "refunded";
+  status: "pending" | "confirmed" | "dispatched" | "delivered" | "failed" | "cancelled";
+  paymentStatus: "unpaid" | "pending" | "paid" | "failed" | "refund_pending" | "refunded";
   createdAt: string;
+};
+
+const STATUS_FILTERS = [
+  { value: "", label: "All" },
+  { value: "confirmed", label: "Confirmed" },
+  { value: "dispatched", label: "Dispatched" },
+  { value: "delivered", label: "Delivered" },
+  { value: "cancelled", label: "Cancelled" },
+  { value: "failed", label: "Failed" },
+] as const;
+
+const statusClasses: Record<Order["status"], string> = {
+  pending: "border-border text-muted-foreground",
+  confirmed: "border-primary bg-sage text-primary",
+  dispatched: "border-accent bg-accent/10 text-primary",
+  delivered: "border-primary bg-primary text-white",
+  failed: "border-destructive text-destructive",
+  cancelled: "border-border bg-background text-muted-foreground line-through",
 };
 
 type OrdersResponse = {
@@ -42,13 +67,17 @@ export function OrdersList() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState("");
 
   useEffect(() => {
     const load = async () => {
       setLoading(true);
       setError(null);
       try {
-        const res = await apiFetch<OrdersResponse>("/api/orders?limit=50");
+        const query = statusFilter
+          ? `/api/orders?limit=50&status=${statusFilter}`
+          : "/api/orders?limit=50";
+        const res = await apiFetch<OrdersResponse>(query);
         setOrders(res.items);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Could not load orders");
@@ -57,7 +86,7 @@ export function OrdersList() {
       }
     };
     void load();
-  }, []);
+  }, [statusFilter]);
 
   if (loading) {
     return <p className="text-sm text-muted-foreground">Loading orders...</p>;
@@ -102,28 +131,55 @@ export function OrdersList() {
         <p className="mt-1 text-sm text-muted-foreground">
           {orders.length} {orders.length === 1 ? "order" : "orders"}
         </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {STATUS_FILTERS.map((filter) => (
+            <button
+              key={filter.value || "all"}
+              type="button"
+              onClick={() => setStatusFilter(filter.value)}
+              className={`border px-3 py-1.5 text-xs font-medium ${
+                statusFilter === filter.value
+                  ? "border-primary bg-primary text-white"
+                  : "border-border text-muted-foreground hover:text-primary"
+              }`}
+            >
+              {filter.label}
+            </button>
+          ))}
+        </div>
       </div>
       <div className="divide-y divide-border">
         {orders.map((order) => {
           const batch = typeof order.batchId === "string" ? null : order.batchId;
           const crop = batch && typeof batch.cropId === "object" ? batch.cropId : null;
           const title =
-            crop?.nameBn || crop?.name || batch?.code || "Harvest batch";
+            order.batchTitle ||
+            order.cropName ||
+            crop?.nameBn ||
+            crop?.name ||
+            batch?.code ||
+            "Harvest batch";
           return (
             <div key={order._id} className="px-6 py-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <p className="font-medium text-primary">{title}</p>
                   <p className="mt-1 text-sm text-muted-foreground">
+                    {order.farmName ? `${order.farmName} · ` : ""}
                     {batch?.district ? `${batch.district} · ` : ""}
-                    {order.quantityKg} kg · ৳{order.unitPrice}/kg · ৳{order.totalAmount}
+                    {order.quantityKg} kg · ৳{order.pricePerKg}/kg
+                    {order.deliveryCharge ? ` + ৳${order.deliveryCharge}` : ""} · ৳{order.totalAmount}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {order.harvestDate ? `Harvest ${formatDate(order.harvestDate)} · ` : ""}
+                    {order.tranId ?? order._id}
                   </p>
                   <p className="mt-2 text-xs tracking-meta text-muted-foreground uppercase">
                     {formatDate(order.createdAt)} · {order._id}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <span className="border border-border px-3 py-1 text-xs tracking-meta text-primary uppercase">
+                  <span className={`border px-3 py-1 text-xs tracking-meta uppercase ${statusClasses[order.status]}`}>
                     {order.status}
                   </span>
                   <span
