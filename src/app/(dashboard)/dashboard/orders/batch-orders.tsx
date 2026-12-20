@@ -43,7 +43,7 @@ const formatDate = (value: string) =>
     year: "numeric",
   }).format(new Date(value));
 
-export function BatchOrders() {
+export function BatchOrders({ initialBatchId }: { initialBatchId?: string } = {}) {
   const [batches, setBatches] = useState<Batch[]>([]);
   const [selected, setSelected] = useState<string>("");
   const [orders, setOrders] = useState<Order[]>([]);
@@ -57,7 +57,11 @@ export function BatchOrders() {
       try {
         const res = await apiFetch<BatchesResponse>("/api/batches/mine?limit=50");
         setBatches(res.items);
-        setSelected(res.items[0]?._id ?? "");
+        setSelected(
+          initialBatchId && res.items.some((item) => item._id === initialBatchId)
+            ? initialBatchId
+            : (res.items[0]?._id ?? ""),
+        );
       } catch (err) {
         setError(err instanceof Error ? err.message : "Could not load batches");
       } finally {
