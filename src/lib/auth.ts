@@ -1,14 +1,10 @@
-import dns from "node:dns";
-
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { MongoClient } from "mongodb";
 
-// Local resolvers can refuse MongoDB Atlas SRV lookups (querySrv ECONNREFUSED).
-// Use public resolvers so BetterAuth's MongoClient can reach the cluster.
-dns.setServers(["8.8.8.8", "8.8.4.4", "1.1.1.1"]);
+import { resolveMongoUri } from "./mongo-uri";
 
 const isProduction = process.env.NODE_ENV === "production";
 // Next.js sets NEXT_PHASE during `next build`; module-level guards must not
@@ -23,9 +19,12 @@ if (enforceRuntimeEnv && (!secret || secret.length < 32)) {
   );
 }
 
-const mongoUri =
+const rawMongoUri =
   process.env.MONGODB_URI ||
   (enforceRuntimeEnv ? "" : "mongodb://127.0.0.1:27017/krishihaat");
+// Resolve Atlas SRV records with public resolvers before creating the
+// client; local resolvers can refuse SRV lookups (querySrv ECONNREFUSED).
+const mongoUri = await resolveMongoUri(rawMongoUri);
 if (enforceRuntimeEnv && !mongoUri) {
   throw new Error("MONGODB_URI is required in production");
 }
