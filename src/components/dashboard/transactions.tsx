@@ -9,6 +9,7 @@ type CropRef = { name?: string; nameBn?: string };
 type BatchRef = { _id?: string; code?: string; district?: string; cropId?: CropRef | string };
 type OrderRef = {
   _id: string;
+  buyerEmail?: string;
   userEmail?: string;
   quantityKg?: number;
   totalAmount?: number;
@@ -23,6 +24,10 @@ type Payment = {
   amount: number;
   currency: string;
   status: string;
+  buyerEmail?: string;
+  operatorEmail?: string;
+  cropName?: string;
+  cardType?: string;
   paidAt?: string;
   createdAt: string;
   orderId: OrderRef | string;
@@ -45,13 +50,17 @@ export function Transactions() {
   const [payments, setPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState("");
 
   useEffect(() => {
     const load = async () => {
       setLoading(true);
       setError(null);
       try {
-        const res = await apiFetch<PaymentsResponse>("/api/payments/all?limit=50");
+        const query = statusFilter
+          ? `/api/payments/all?limit=50&status=${statusFilter}`
+          : "/api/payments/all?limit=50";
+        const res = await apiFetch<PaymentsResponse>(query);
         setPayments(res.items);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Could not load payments");
@@ -60,7 +69,11 @@ export function Transactions() {
       }
     };
     void load();
-  }, []);
+  }, [statusFilter]);
+
+  const validRevenue = payments
+    .filter((payment) => payment.status === "valid")
+    .reduce((sum, payment) => sum + payment.amount, 0);
 
   if (loading) {
     return <p className="text-sm text-muted-foreground">Loading payments...</p>;
@@ -80,8 +93,21 @@ export function Transactions() {
       <div className="border-b border-border px-6 py-5">
         <p className="font-heading text-2xl text-primary">Transactions</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          {payments.length} {payments.length === 1 ? "payment" : "payments"}
+          {payments.length} {payments.length === 1 ? "payment" : "payments"} · Valid revenue ৳{validRevenue}
         </p>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="mt-4 h-10 rounded-sm border border-input bg-background px-3 text-sm"
+          aria-label="Filter transactions by status"
+        >
+          <option value="">All statuses</option>
+          <option value="valid">VALID</option>
+          <option value="failed">FAILED</option>
+          <option value="cancelled">CANCELLED</option>
+          <option value="pending">PENDING</option>
+          <option value="refund_pending">REFUND PENDING</option>
+        </select>
       </div>
       {payments.length === 0 ? (
         <div className="px-6 py-10 text-sm text-muted-foreground">
@@ -101,9 +127,15 @@ export function Transactions() {
                       ৳{payment.amount} {payment.currency}
                     </p>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      {crop?.name ?? batch?.code ?? "Harvest"} · {order?.userEmail ?? "Buyer"}
+                      {payment.cropName ?? crop?.name ?? batch?.code ?? "Harvest"} · {payment.buyerEmail ?? order?.buyerEmail ?? order?.userEmail ?? "Buyer"}
                       {order?.quantityKg ? ` · ${order.quantityKg} kg` : ""}
                     </p>
+                    {(payment.operatorEmail || payment.cardType) ? (
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {payment.operatorEmail ?? ""}
+                        {payment.cardType ? ` · ${payment.cardType}` : ""}
+                      </p>
+                    ) : null}
                     <p className="mt-1 text-xs tracking-meta text-muted-foreground uppercase">
                       {formatDate(payment.createdAt)} · {payment.tranId}
                     </p>
