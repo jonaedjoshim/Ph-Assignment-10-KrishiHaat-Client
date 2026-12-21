@@ -2,6 +2,8 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { BatchCard, type BatchCardData } from "@/components/site/batch-card";
+import { MotionReveal } from "@/components/site/motion-reveal";
 
 const fieldImage =
   "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=85";
@@ -10,13 +12,29 @@ const harvestImage =
 const marketImage =
   "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1000&q=85";
 
-export default function Home() {
+async function getLatestBatches(): Promise<BatchCardData[]> {
+  const base = process.env.NEXT_PUBLIC_SERVER_URL ?? "http://localhost:5000";
+  try {
+    const response = await fetch(
+      `${base}/api/batches?limit=12&page=1&sort=harvestDate&order=asc`,
+      { cache: "no-store" },
+    );
+    if (!response.ok) return [];
+    const data = (await response.json()) as { items?: BatchCardData[] };
+    return (data.items ?? []).filter((b) => b.availableKg > 0).slice(0, 6);
+  } catch {
+    return [];
+  }
+}
+
+export default async function Home() {
+  const latestBatches = await getLatestBatches();
   return (
     <main className="min-h-screen bg-background text-foreground">
       {/* Editorial hero: split, asymmetric, image overlapping a sage block */}
       <section className="mx-auto max-w-350 px-6 pt-14 pb-20 lg:px-12 lg:pt-20 lg:pb-28">
         <div className="grid items-end gap-12 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-7 lg:pb-8">
+          <MotionReveal className="lg:col-span-7 lg:pb-8">
             <p className="text-label font-semibold tracking-label text-primary uppercase">
               Rajshahi · Himsagar · June
             </p>
@@ -46,9 +64,9 @@ export default function Home() {
                 <Link href="/register">Sell your harvest</Link>
               </Button>
             </div>
-          </div>
+          </MotionReveal>
 
-          <div className="lg:col-span-5">
+          <MotionReveal className="lg:col-span-5" delay={0.15}>
             <div
               className="h-95 w-full bg-sage bg-cover bg-center sm:h-130"
               style={{ backgroundImage: `url('${fieldImage}')` }}
@@ -65,7 +83,7 @@ export default function Home() {
                 Barind Mango Growers · Rajshahi
               </p>
             </div>
-          </div>
+          </MotionReveal>
         </div>
       </section>
 
@@ -118,9 +136,10 @@ export default function Home() {
 
             <ol id="how-it-works" className="mt-12 space-y-7">
               {[
-                ["Choose", "Pick an open harvest batch from a crop you love."],
-                ["Reserve", "Pre-order the kilos you need at a fair, clear price."],
-                ["Receive", "Get it delivered fresh, just after the harvest."],
+                ["Choose a Harvest", "Pick an open harvest batch from a crop you love."],
+                ["Pre-order in kg", "Reserve the exact kilos you need — from the batch minimum upward."],
+                ["Pay Securely", "Pay the full amount online with SSLCommerz; stock is reserved only after a validated payment."],
+                ["Get It Delivered After Harvest", "The farmer harvests, dispatches and delivers — track every step in your orders."],
               ].map(([title, copy], index) => (
                 <li key={title} className="grid grid-cols-step gap-6">
                   <span className="pt-1 font-heading text-sm text-accent">
@@ -180,6 +199,43 @@ export default function Home() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Dynamic: latest open harvest batches */}
+      <section className="mx-auto max-w-350 px-6 py-20 lg:px-12 lg:py-24">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p className="text-label font-semibold tracking-label text-primary uppercase">
+              Open harvest batches
+            </p>
+            <h2 className="mt-4 max-w-2xl font-heading text-4xl leading-section font-semibold tracking-heading text-primary sm:text-5xl">
+              Fresh from the field, still growing.
+            </h2>
+          </div>
+          <Button asChild variant="outline" className="rounded-sm">
+            <Link href="/batches">
+              Browse all harvests
+              <ArrowUpRight className="size-4" />
+            </Link>
+          </Button>
+        </div>
+
+        {latestBatches.length > 0 ? (
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {latestBatches.map((batch, index) => (
+              <MotionReveal key={batch._id} delay={index * 0.08} hover className="h-full">
+                <BatchCard batch={batch} />
+              </MotionReveal>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-10 border-l-4 border-accent bg-white px-6 py-8">
+            <p className="font-heading text-xl text-primary">No open batches right now.</p>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              New harvests appear here as soon as farmer groups open them.
+            </p>
+          </div>
+        )}
       </section>
 
       {/* Closing statement */}
