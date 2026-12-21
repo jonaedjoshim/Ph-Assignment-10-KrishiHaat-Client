@@ -22,18 +22,18 @@ KrishiHaat is a farm-to-home harvest pre-order platform.
 - [x] DNS fix for MongoDB Atlas SRV lookup in auth — first `dns.setServers`, replaced by explicit public-resolver SRV resolution in `src/lib/mongo-uri.ts` (commit `725376c`) because local resolver `ECONNREFUSED` kept occurring under Next/Turbopack.
 - [x] Legacy dashboard routes redirect to canonical role routes (`/dashboard/admin|operator|user`, commit `1427723`); full folder/component cleanup is Phase 3 in server `docs/planning/TASK_BREAKDOWN.md`.
 - [x] Assistant chat page (`/dashboard/assistant`) with suggestions, loading/error states, follow-up context via `previousInteractionId`.
+- [x] Phase 3 client cleanup: managers moved to `src/components/dashboard/`, site components to `src/components/site/`, legacy dashboard route folders deleted, sidebar/navbar links canonical, `instant = false` on dashboard pages.
+- [x] Phase 4: framer-motion hero/card reveals, Recharts admin chart, public + dashboard `loading.tsx`, home dynamic 6-batch section + assignment 4-step how-it-works, shared equal-height `BatchCard` grid on home and `/batches` (category filter, 9/page, page numbers), 64-district dropdowns (`src/lib/districts.ts`).
+- [x] Navbar AI/About links; footer social links (X logo) + category links.
 - [x] Assistant link in dashboard sidebar for all roles.
 
 ## In Progress / Next
-- [ ] Phase 3 client cleanup: move manager components from `app/dashboard/*` to `src/components/dashboard/`, delete legacy route folders (see server TASK_BREAKDOWN).
-- [ ] Live-test assistant replies after Gemini billing/quota setup is fixed.
-- [ ] Seed/demo-friendly UX polish where needed.
-- [ ] End-to-end payment test when SSLCommerz sandbox/credentials available.
-- [ ] Deployment (Vercel) + env verification.
+- [ ] Deploy client (Vercel) + server (Render) with production env (owner login needed), then browser-complete a sandbox checkout.
+- [ ] Final 50 + 10 marks checklist after deployment.
 
 ## Blockers
-- SSLCommerz sandbox credentials/reachability not confirmed end-to-end.
-- Gemini billing/quota setup blocked (prepaid card issue reported earlier).
+- Deployment needs the owner's Vercel/Render login (no CLI credentials in this environment).
+- Production SSLCommerz store credentials must be supplied by the owner (sandbox test store verified locally: order create 201 + payment init 200 with a real gateway URL).
 
 ## Commit Discipline
 - Small, meaningful topic-wise commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`).
