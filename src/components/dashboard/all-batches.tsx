@@ -26,13 +26,17 @@ export function AllBatches() {
   const [batches, setBatches] = useState<Batch[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState("");
 
   useEffect(() => {
     const load = async () => {
       setLoading(true);
       setError(null);
       try {
-        const res = await apiFetch<BatchesResponse>("/api/batches/all?limit=50");
+        const query = statusFilter
+          ? `/api/batches/all?limit=50&status=${statusFilter}`
+          : "/api/batches/all?limit=50";
+        const res = await apiFetch<BatchesResponse>(query);
         setBatches(res.items);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Could not load batches");
@@ -41,7 +45,7 @@ export function AllBatches() {
       }
     };
     void load();
-  }, []);
+  }, [statusFilter]);
 
   if (loading) {
     return <p className="text-sm text-muted-foreground">Loading batches...</p>;
@@ -56,17 +60,6 @@ export function AllBatches() {
     );
   }
 
-  if (batches.length === 0) {
-    return (
-      <div className="border-l-4 border-accent bg-white px-6 py-8">
-        <p className="font-heading text-xl text-primary">No batches yet.</p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Farmer groups will appear here once they open a harvest.
-        </p>
-      </div>
-    );
-  }
-
   return (
     <div className="border border-border bg-white">
       <div className="border-b border-border px-6 py-5">
@@ -74,7 +67,24 @@ export function AllBatches() {
         <p className="mt-1 text-sm text-muted-foreground">
           {batches.length} {batches.length === 1 ? "batch" : "batches"}
         </p>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="mt-4 h-10 rounded-sm border border-input bg-background px-3 text-sm"
+          aria-label="Filter batches by status"
+        >
+          <option value="">All statuses</option>
+          <option value="open">Open</option>
+          <option value="dispatched">Dispatched</option>
+          <option value="delivered">Delivered</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
       </div>
+      {batches.length === 0 ? (
+        <div className="px-6 py-10 text-sm text-muted-foreground">
+          No batches match this status yet.
+        </div>
+      ) : null}
       <div className="divide-y divide-border">
         {batches.map((batch) => {
           const crop = typeof batch.cropId === "object" ? batch.cropId : null;
