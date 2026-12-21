@@ -1,31 +1,13 @@
-import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { Button } from "@/components/ui/button";
 
-import { BatchFilters } from "./batch-filters";
+import { BatchFilters } from "@/components/site/batch-filters";
+import { BatchCard, type BatchCardData } from "@/components/site/batch-card";
+import { MotionReveal } from "@/components/site/motion-reveal";
 
-type CropRef = {
-  _id: string;
-  name: string;
-  nameBn?: string;
-  image?: string;
-};
-
-type BatchItem = {
-  _id: string;
-  code: string;
-  cropId: CropRef | string;
-  district: string;
-  pricePerKg: number;
-  availableKg: number;
-  totalKg: number;
-  harvestDate: string;
-  image?: string;
-  description?: string;
-  operatorName?: string;
-};
+type BatchItem = BatchCardData & { code: string };
 
 type BatchResponse = {
   success: boolean;
@@ -39,13 +21,13 @@ type BatchResponse = {
 type SearchParams = {
   search?: string | string[];
   district?: string | string[];
+  category?: string | string[];
   sort?: string | string[];
   order?: string | string[];
   page?: string | string[];
 };
 
-const fallbackImage =
-  "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85";
+const categories = ["Fruit", "Vegetable", "Rice & Grain", "Fish", "Honey & Dairy", "Spice"];
 
 const first = (value: string | string[] | undefined) =>
   Array.isArray(value) ? value[0] : value;
@@ -60,18 +42,21 @@ const normalize = (params: SearchParams) => {
   const orderValue = first(params.order);
   const order: "asc" | "desc" = orderValue === "asc" || orderValue === "desc" ? orderValue : "desc";
   const page = Math.max(1, Number(first(params.page) ?? "1") || 1);
-  return { search, district, sort, order, page };
+  const categoryValue = first(params.category) ?? "";
+  const category = categories.includes(categoryValue) ? categoryValue : "";
+  return { search, district, category, sort, order, page };
 };
 
 async function getBatches(query: ReturnType<typeof normalize>): Promise<BatchResponse> {
   const base = process.env.NEXT_PUBLIC_SERVER_URL ?? "http://localhost:5000";
   const params = new URLSearchParams();
-  params.set("limit", "12");
+  params.set("limit", "9");
   params.set("page", String(query.page));
   params.set("sort", query.sort);
   params.set("order", query.order);
   if (query.search) params.set("search", query.search);
   if (query.district) params.set("district", query.district);
+  if (query.category) params.set("category", query.category);
 
   const response = await fetch(`${base}/api/batches?${params.toString()}`, {
     cache: "no-store",
@@ -81,23 +66,17 @@ async function getBatches(query: ReturnType<typeof normalize>): Promise<BatchRes
   return (await response.json()) as BatchResponse;
 }
 
-const formatDate = (value: string) =>
-  new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(value));
-
 function ListFallback() {
   return (
-    <div className="animate-pulse space-y-12" aria-hidden="true">
-      {[0, 1, 2].map((item) => (
-        <div key={item} className="grid gap-8 border-t border-border py-12 lg:grid-cols-12">
-          <div className="h-80 bg-muted lg:col-span-5 sm:h-115" />
-          <div className="space-y-5 lg:col-span-7">
-            <div className="h-3 w-32 bg-muted" />
-            <div className="h-10 w-2/3 bg-muted" />
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+      {[0, 1, 2, 3, 4, 5].map((item) => (
+        <div key={item} className="animate-pulse border border-border bg-white">
+          <div className="h-48 bg-muted" />
+          <div className="space-y-3 p-5">
+            <div className="h-3 w-28 bg-muted" />
+            <div className="h-6 w-3/4 bg-muted" />
             <div className="h-4 w-full bg-muted" />
+            <div className="h-9 w-full bg-muted" />
           </div>
         </div>
       ))}
@@ -109,6 +88,7 @@ function pageHref(query: ReturnType<typeof normalize>, page: number) {
   const params = new URLSearchParams();
   if (query.search) params.set("search", query.search);
   if (query.district) params.set("district", query.district);
+  if (query.category) params.set("category", query.category);
   if (query.sort !== "harvestDate") params.set("sort", query.sort);
   if (query.order !== "desc") params.set("order", query.order);
   if (page > 1) params.set("page", String(page));
@@ -141,7 +121,7 @@ async function BatchList({
   }
 
   const items = data.items;
-  const filtered = Boolean(query.search || query.district);
+  const filtered = Boolean(query.search || query.district || query.category);
 
   if (items.length === 0) {
     return (
@@ -170,78 +150,16 @@ async function BatchList({
         </p>
       </div>
 
-      {items.map((batch, index) => {
-        const crop = typeof batch.cropId === "string" ? null : batch.cropId;
-        const image = batch.image || crop?.image || fallbackImage;
-        const reversed = index % 2 === 1;
-
-        return (
-          <article
-            key={batch._id}
-            className="grid gap-8 border-t border-border py-12 lg:grid-cols-12 lg:gap-10 lg:py-16"
-          >
-            <div
-              className={`h-80 w-full bg-cover bg-center sm:h-115 lg:col-span-5 ${
-                reversed ? "lg:order-2" : ""
-              }`}
-              style={{ backgroundImage: `url('${image}')` }}
-              role="img"
-              aria-label={`${crop?.name ?? "Harvest"} batch from ${batch.district}`}
-            />
-
-            <div
-              className={`lg:col-span-7 ${
-                reversed ? "lg:order-1 lg:pt-8" : "lg:pt-6"
-              }`}
-            >
-              <p className="text-label font-semibold tracking-label text-primary uppercase">
-                {crop?.name ?? "Harvest"} · {batch.district}
-              </p>
-              <h2 className="mt-4 font-heading text-3xl leading-section tracking-heading sm:text-4xl">
-                {crop?.nameBn ?? "Fresh harvest"}, picked for you.
-              </h2>
-              <p className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground">
-                {batch.description ??
-                  `${batch.operatorName ?? "A verified farmer group"} is offering this batch at a clear price per kilo.`}
-              </p>
-
-              <div className="mt-8 flex flex-wrap items-end gap-8">
-                <div className="border-l-4 border-accent pl-5">
-                  <p className="font-heading text-3xl leading-none text-primary">
-                    ৳{batch.pricePerKg}
-                  </p>
-                  <p className="mt-2 text-xs tracking-meta text-muted-foreground uppercase">
-                    per kg
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-primary">
-                    {batch.availableKg} kg open
-                  </p>
-                  <p className="mt-1 text-xs tracking-meta text-muted-foreground uppercase">
-                    Harvest {formatDate(batch.harvestDate)}
-                  </p>
-                </div>
-              </div>
-
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className="mt-8 w-fit rounded-sm"
-              >
-                <Link href={`/batches/${batch._id}`}>
-                  View batch
-                  <ArrowUpRight className="size-4" />
-                </Link>
-              </Button>
-            </div>
-          </article>
-        );
-      })}
+      <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((batch, index) => (
+          <MotionReveal key={batch._id} delay={(index % 3) * 0.08} hover className="h-full">
+            <BatchCard batch={batch} />
+          </MotionReveal>
+        ))}
+      </div>
 
       {data.totalPages > 1 ? (
-        <div className="flex items-center justify-between gap-4 border-t border-border pt-8">
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-8">
           {data.page > 1 ? (
             <Button asChild variant="outline" size="sm" className="rounded-sm">
               <Link href={pageHref(query, data.page - 1)}>Previous</Link>
@@ -249,11 +167,28 @@ async function BatchList({
           ) : (
             <span />
           )}
+          <div className="flex items-center gap-2">
+            {Array.from({ length: data.totalPages }, (_, i) => i + 1).map((page) => (
+              <Button
+                key={page}
+                asChild
+                variant={page === data.page ? "default" : "outline"}
+                size="sm"
+                className="rounded-sm"
+              >
+                <Link href={pageHref(query, page)} aria-current={page === data.page ? "page" : undefined}>
+                  {page}
+                </Link>
+              </Button>
+            ))}
+          </div>
           {data.page < data.totalPages ? (
             <Button asChild variant="outline" size="sm" className="rounded-sm">
               <Link href={pageHref(query, data.page + 1)}>Next</Link>
             </Button>
-          ) : null}
+          ) : (
+            <span />
+          )}
         </div>
       ) : null}
     </div>
@@ -269,6 +204,7 @@ async function BatchesContent({
   const query = normalize({
     ...(first(raw.search) ? { search: first(raw.search) } : {}),
     ...(first(raw.district) ? { district: first(raw.district) } : {}),
+    ...(first(raw.category) ? { category: first(raw.category) } : {}),
     ...(first(raw.sort) ? { sort: first(raw.sort) } : {}),
     ...(first(raw.order) ? { order: first(raw.order) } : {}),
     ...(first(raw.page) ? { page: first(raw.page) } : {}),
@@ -279,6 +215,7 @@ async function BatchesContent({
       <BatchFilters
         search={query.search}
         district={query.district}
+        category={query.category}
         sort={query.sort}
         order={query.order}
       />
