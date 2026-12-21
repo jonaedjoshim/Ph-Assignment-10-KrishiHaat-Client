@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -124,8 +125,11 @@ export function BatchesManager() {
         location: "",
         description: "",
       }));
+      toast.success("Batch created and opened for pre-orders.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create batch");
+      const message = err instanceof Error ? err.message : "Could not create batch";
+      setError(message);
+      toast.error(message);
     } finally {
       setSaving(false);
     }
@@ -141,8 +145,11 @@ export function BatchesManager() {
       setBatches((current) =>
         current.map((item) => (item._id === batch._id ? res.data : item)),
       );
+      toast.success(`Batch marked ${status}. Its orders were updated too.`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not update status");
+      const message = err instanceof Error ? err.message : "Could not update status";
+      setError(message);
+      toast.error(message);
     }
   };
 
@@ -151,8 +158,11 @@ export function BatchesManager() {
     try {
       await apiFetch(`/api/batches/${batch._id}`, { method: "DELETE" });
       setBatches((current) => current.filter((item) => item._id !== batch._id));
+      toast.success("Batch deleted.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete batch");
+      const message = err instanceof Error ? err.message : "Could not delete batch";
+      setError(message);
+      toast.error(message);
     }
   };
 
