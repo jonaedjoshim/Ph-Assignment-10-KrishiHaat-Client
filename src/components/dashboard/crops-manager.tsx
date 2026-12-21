@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -70,8 +71,11 @@ export function CropsManager() {
         [...current, res.data].sort((a, b) => a.name.localeCompare(b.name)),
       );
       setForm({ name: "", nameBn: "", category: "Vegetable", season: "" });
+      toast.success(`Crop "${res.data.name}" added.`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create crop");
+      const message = err instanceof Error ? err.message : "Could not create crop";
+      setError(message);
+      toast.error(message);
     } finally {
       setSaving(false);
     }
@@ -87,8 +91,11 @@ export function CropsManager() {
       setCrops((current) =>
         current.map((item) => (item._id === crop._id ? res.data : item)),
       );
+      toast.success(res.data.isActive ? `"${res.data.name}" activated.` : `"${res.data.name}" deactivated.`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not update crop");
+      const message = err instanceof Error ? err.message : "Could not update crop";
+      setError(message);
+      toast.error(message);
     }
   };
 
@@ -105,8 +112,15 @@ export function CropsManager() {
         }
         return current.filter((item) => item._id !== crop._id);
       });
+      toast.success(
+        res.message?.includes("deactivated")
+          ? `"${crop.name}" is used by a batch, so it was deactivated instead of deleted.`
+          : `"${crop.name}" deleted.`,
+      );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete crop");
+      const message = err instanceof Error ? err.message : "Could not delete crop";
+      setError(message);
+      toast.error(message);
     }
   };
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
@@ -59,8 +60,15 @@ export function UsersManager() {
       setUsers((current) =>
         current.map((item) => (item._id === user._id ? res.data : item)),
       );
+      toast.success(
+        res.data.isVerified
+          ? `${res.data.name} is now verified.`
+          : `${res.data.name} verification removed.`,
+      );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not update user");
+      const message = err instanceof Error ? err.message : "Could not update user";
+      setError(message);
+      toast.error(message);
     } finally {
       setSavingId(null);
     }

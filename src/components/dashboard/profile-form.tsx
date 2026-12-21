@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -54,10 +55,13 @@ export function ProfileForm() {
 
     setSaving(false);
     if (error) {
-      setMessage(error.message ?? "Could not update your profile.");
+      const message = error.message ?? "Could not update your profile.";
+      setMessage(message);
+      toast.error(message);
       return;
     }
     setMessage("Profile saved.");
+    toast.success("Profile saved.");
     router.refresh();
   };
 
