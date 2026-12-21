@@ -29,13 +29,17 @@ export function UsersManager() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [roleFilter, setRoleFilter] = useState("");
 
   useEffect(() => {
     const load = async () => {
       setLoading(true);
       setError(null);
       try {
-        const res = await apiFetch<UsersResponse>("/api/users?limit=50");
+        const query = roleFilter
+          ? `/api/users?limit=50&role=${roleFilter}`
+          : "/api/users?limit=50";
+        const res = await apiFetch<UsersResponse>(query);
         setUsers(res.items);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Could not load users");
@@ -44,7 +48,7 @@ export function UsersManager() {
       }
     };
     void load();
-  }, []);
+  }, [roleFilter]);
 
   const toggleVerification = async (user: AppUser) => {
     setSavingId(user._id);
@@ -85,6 +89,17 @@ export function UsersManager() {
         <p className="mt-1 text-sm text-muted-foreground">
           {loading ? "Loading..." : `${users.length} ${users.length === 1 ? "user" : "users"}`}
         </p>
+        <select
+          value={roleFilter}
+          onChange={(e) => setRoleFilter(e.target.value)}
+          className="mt-4 h-10 rounded-sm border border-input bg-background px-3 text-sm"
+          aria-label="Filter users by role"
+        >
+          <option value="">All roles</option>
+          <option value="user">User</option>
+          <option value="operator">Operator</option>
+          <option value="admin">Admin</option>
+        </select>
       </div>
       {error ? (
         <div className="px-6 py-6">
