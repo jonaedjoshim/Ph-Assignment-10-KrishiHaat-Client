@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -53,10 +54,13 @@ export function LoginForm({ callbackPath }: { callbackPath: string }) {
 
     // One generic message for wrong credentials and unknown accounts.
     if (error) {
-      setServerError("Email or password is incorrect. Please try again.");
+      const message = "Email or password is incorrect. Please try again.";
+      setServerError(message);
+      toast.error(message);
       return;
     }
 
+    toast.success("Welcome back to KrishiHaat.");
     router.push(callbackPath);
     router.refresh();
   };

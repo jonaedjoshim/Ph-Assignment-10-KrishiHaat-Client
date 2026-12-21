@@ -15,6 +15,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
@@ -56,6 +57,7 @@ export function DashboardShell({
 
   const handleSignOut = async () => {
     await authClient.signOut();
+    toast.success("You have been signed out.");
     router.push("/");
     router.refresh();
   };

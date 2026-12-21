@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -98,13 +99,17 @@ export default function RegisterPage() {
 
     // Generic message: never reveal whether an email is already registered.
     if (error) {
-      setServerError(
-        "We couldn't create that account. Check your details, or sign in if you already have one.",
-      );
+      const message =
+        "We couldn't create that account. Check your details, or sign in if you already have one.";
+      setServerError(message);
+      toast.error(message);
       return;
     }
 
-    router.push("/");
+    toast.success("Account created — welcome to KrishiHaat.");
+    router.push(
+      parsed.data.role === "operator" ? "/dashboard/operator" : "/dashboard/user",
+    );
     router.refresh();
   };
 

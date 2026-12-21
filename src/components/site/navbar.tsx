@@ -11,6 +11,7 @@ import {
   Package,
   X,
 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -46,6 +47,7 @@ export function Navbar() {
 
   const handleSignOut = async () => {
     await authClient.signOut();
+    toast.success("You have been signed out.");
     setMobileOpen(false);
     router.push("/");
     router.refresh();
