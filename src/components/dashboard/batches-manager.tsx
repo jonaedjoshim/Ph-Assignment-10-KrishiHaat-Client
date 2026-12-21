@@ -3,7 +3,17 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import Link from "next/link";
+
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
@@ -50,6 +60,10 @@ export function BatchesManager() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [confirmBatch, setConfirmBatch] = useState<{
+    batch: Batch;
+    action: "delete" | "cancel";
+  } | null>(null);
   const [form, setForm] = useState({
     cropId: "",
     title: "",
@@ -286,15 +300,23 @@ export function BatchesManager() {
                         </p>
                       </div>
                       <div className="flex flex-wrap gap-2">
+                        <Button asChild variant="outline" size="sm" className="rounded-sm">
+                          <Link href={`/dashboard/operator/my-batches/${batch._id}`}>View orders</Link>
+                        </Button>
                         {next ? (
                           <Button type="button" variant="outline" size="sm" className="rounded-sm" onClick={() => void changeStatus(batch, next)}>
                             Mark {statusLabel[next].toLowerCase()}
                           </Button>
                         ) : null}
                         {batch.status === "open" ? (
-                          <Button type="button" variant="ghost" size="sm" className="rounded-sm text-destructive hover:text-destructive" onClick={() => void deleteBatch(batch)}>
-                            Delete
-                          </Button>
+                          <>
+                            <Button type="button" variant="outline" size="sm" className="rounded-sm text-destructive hover:text-destructive" onClick={() => setConfirmBatch({ batch, action: "cancel" })}>
+                              Cancel batch
+                            </Button>
+                            <Button type="button" variant="ghost" size="sm" className="rounded-sm text-destructive hover:text-destructive" onClick={() => setConfirmBatch({ batch, action: "delete" })}>
+                              Delete
+                            </Button>
+                          </>
                         ) : null}
                       </div>
                     </div>
@@ -305,6 +327,55 @@ export function BatchesManager() {
           )}
         </div>
       </section>
+
+      <Dialog
+        open={confirmBatch !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmBatch(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {confirmBatch?.action === "cancel" ? "Cancel this batch?" : "Delete this batch?"}
+            </DialogTitle>
+            <DialogDescription>
+              {confirmBatch?.action === "cancel"
+                ? "This harvest will be cancelled. All paid orders become Refund Pending. This cannot be undone."
+                : "This batch will be permanently deleted. This cannot be undone."}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="rounded-sm"
+              onClick={() => setConfirmBatch(null)}
+            >
+              Keep batch
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              className="rounded-sm"
+              onClick={() => {
+                if (!confirmBatch) return;
+                const { batch, action } = confirmBatch;
+                setConfirmBatch(null);
+                if (action === "cancel") {
+                  void changeStatus(batch, "cancelled");
+                } else {
+                  void deleteBatch(batch);
+                }
+              }}
+            >
+              {confirmBatch?.action === "cancel" ? "Cancel batch" : "Delete batch"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
