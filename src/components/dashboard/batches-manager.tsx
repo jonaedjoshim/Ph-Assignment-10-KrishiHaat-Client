@@ -32,6 +32,8 @@ type Batch = {
   deliveryCharge?: number;
   cropId: CropRef | string;
   district: string;
+  location?: string;
+  description?: string;
   totalKg: number;
   availableKg: number;
   pricePerKg: number;
@@ -64,6 +66,7 @@ export function BatchesManager() {
     batch: Batch;
     action: "delete" | "cancel";
   } | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState({
     cropId: "",
     title: "",
@@ -106,42 +109,79 @@ export function BatchesManager() {
   const setField = (key: keyof typeof form, value: string) =>
     setForm((current) => ({ ...current, [key]: value }));
 
+  const resetBatchForm = () => {
+    setEditingId(null);
+    setForm((current) => ({
+      ...current,
+      title: "",
+      minOrderKg: "5",
+      deliveryCharge: "0",
+      totalKg: "",
+      pricePerKg: "",
+      harvestDate: "",
+      district: "",
+      location: "",
+      description: "",
+    }));
+  };
+
+  const startEdit = (batch: Batch) => {
+    setError(null);
+    setEditingId(batch._id);
+    setForm({
+      cropId: typeof batch.cropId === "string" ? batch.cropId : batch.cropId._id,
+      title: batch.title ?? "",
+      minOrderKg: String(batch.minOrderKg ?? 5),
+      deliveryCharge: String(batch.deliveryCharge ?? 0),
+      totalKg: String(batch.totalKg),
+      pricePerKg: String(batch.pricePerKg),
+      harvestDate: batch.harvestDate.slice(0, 10),
+      district: batch.district,
+      location: batch.location ?? "",
+      description: batch.description ?? "",
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const handleCreate = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSaving(true);
     setError(null);
     try {
+      const editableBody = {
+        title: form.title,
+        minOrderKg: Number(form.minOrderKg),
+        deliveryCharge: Number(form.deliveryCharge),
+        totalKg: Number(form.totalKg),
+        pricePerKg: Number(form.pricePerKg),
+        harvestDate: form.harvestDate,
+        district: form.district,
+        ...(form.location ? { location: form.location } : {}),
+        ...(form.description ? { description: form.description } : {}),
+      };
+
+      if (editingId) {
+        const res = await apiFetch<BatchResponse>(`/api/batches/${editingId}`, {
+          method: "PATCH",
+          body: JSON.stringify(editableBody),
+        });
+        setBatches((current) =>
+          current.map((item) => (item._id === editingId ? res.data : item)),
+        );
+        resetBatchForm();
+        toast.success("Batch updated.");
+        return;
+      }
+
       const res = await apiFetch<BatchResponse>("/api/batches", {
         method: "POST",
-        body: JSON.stringify({
-          cropId: form.cropId,
-          title: form.title,
-          minOrderKg: Number(form.minOrderKg),
-          deliveryCharge: Number(form.deliveryCharge),
-          totalKg: Number(form.totalKg),
-          pricePerKg: Number(form.pricePerKg),
-          harvestDate: form.harvestDate,
-          district: form.district,
-          ...(form.location ? { location: form.location } : {}),
-          ...(form.description ? { description: form.description } : {}),
-        }),
+        body: JSON.stringify({ cropId: form.cropId, ...editableBody }),
       });
       setBatches((current) => [res.data, ...current]);
-      setForm((current) => ({
-        ...current,
-        title: "",
-        minOrderKg: "5",
-        deliveryCharge: "0",
-        totalKg: "",
-        pricePerKg: "",
-        harvestDate: "",
-        district: "",
-        location: "",
-        description: "",
-      }));
+      resetBatchForm();
       toast.success("Batch created and opened for pre-orders.");
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Could not create batch";
+      const message = err instanceof Error ? err.message : "Could not save batch";
       setError(message);
       toast.error(message);
     } finally {
@@ -185,7 +225,7 @@ export function BatchesManager() {
       <section className="xl:col-span-5">
         <div className="border border-border bg-white p-6 sm:p-8">
           <p className="text-label font-semibold tracking-label text-primary uppercase">
-            New batch
+            {editingId ? "Edit batch" : "New batch"}
           </p>
           <form className="mt-6 space-y-5" onSubmit={handleCreate}>
             <div className="space-y-2">
@@ -194,8 +234,9 @@ export function BatchesManager() {
                 id="cropId"
                 value={form.cropId}
                 onChange={(e) => setField("cropId", e.target.value)}
-                className="h-10 w-full rounded-sm border border-input bg-background px-3 text-sm"
+                className="h-10 w-full rounded-sm border border-input bg-background px-3 text-sm disabled:opacity-60"
                 required
+                disabled={Boolean(editingId)}
               >
                 <option value="">Select crop</option>
                 {crops.map((crop) => (
@@ -253,9 +294,22 @@ export function BatchesManager() {
               <Input id="description" value={form.description} onChange={(e) => setField("description", e.target.value)} className="h-10 rounded-sm" />
             </div>
             {error ? <p className="text-sm text-destructive">{error}</p> : null}
-            <Button type="submit" disabled={saving} className="rounded-sm">
-              {saving ? "Creating..." : "Create batch"}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" disabled={saving} className="rounded-sm">
+                {saving ? "Saving..." : editingId ? "Save changes" : "Create batch"}
+              </Button>
+              {editingId ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={saving}
+                  className="rounded-sm"
+                  onClick={resetBatchForm}
+                >
+                  Cancel edit
+                </Button>
+              ) : null}
+            </div>
             <p className="text-xs leading-6 text-muted-foreground">
               Only verified operator accounts can create batches.
             </p>
@@ -310,6 +364,9 @@ export function BatchesManager() {
                         ) : null}
                         {batch.status === "open" ? (
                           <>
+                            <Button type="button" variant="outline" size="sm" className="rounded-sm" onClick={() => startEdit(batch)}>
+                              Edit
+                            </Button>
                             <Button type="button" variant="outline" size="sm" className="rounded-sm text-destructive hover:text-destructive" onClick={() => setConfirmBatch({ batch, action: "cancel" })}>
                               Cancel batch
                             </Button>
