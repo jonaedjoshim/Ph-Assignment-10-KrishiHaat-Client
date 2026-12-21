@@ -85,7 +85,7 @@ async function PaymentResult({
 
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild className="rounded-sm px-6">
-            <Link href="/orders">View my orders</Link>
+            <Link href="/dashboard/user/orders">View my orders</Link>
           </Button>
           <Button asChild variant="outline" className="rounded-sm px-6">
             <Link href="/batches">Browse harvests</Link>

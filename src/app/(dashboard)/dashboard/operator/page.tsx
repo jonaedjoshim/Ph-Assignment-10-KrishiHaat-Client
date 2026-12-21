@@ -4,7 +4,9 @@ import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { requireSession, roleHome } from "@/lib/session";
 
-import { OperatorOverview } from "./operator-overview";
+import { OperatorOverview } from "@/components/dashboard/operator-overview";
+
+export const instant = false;
 
 export default async function OperatorDashboardPage() {
   const session = await requireSession("/dashboard/operator");

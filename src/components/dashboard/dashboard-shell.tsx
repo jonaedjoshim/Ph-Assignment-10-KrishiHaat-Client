@@ -29,13 +29,14 @@ type NavItem = {
 
 const navItems: NavItem[] = [
   { label: "Overview", href: "/dashboard", icon: LayoutDashboard, roles: ["user", "operator", "admin"] },
-  { label: "My orders", href: "/orders", icon: ShoppingBag, roles: ["user"] },
-  { label: "My batches", href: "/dashboard/batches", icon: Package, roles: ["operator"] },
-  { label: "Batch orders", href: "/dashboard/orders", icon: ShoppingBag, roles: ["operator"] },
-  { label: "Crops", href: "/dashboard/crops", icon: Leaf, roles: ["admin"] },
-  { label: "Users", href: "/dashboard/users", icon: Users, roles: ["admin"] },
-  { label: "All batches", href: "/dashboard/all-batches", icon: Package, roles: ["admin"] },
-  { label: "Transactions", href: "/dashboard/transactions", icon: BarChart3, roles: ["admin"] },
+  { label: "My orders", href: "/dashboard/user/orders", icon: ShoppingBag, roles: ["user"] },
+  { label: "Payment history", href: "/dashboard/user/payments", icon: BarChart3, roles: ["user"] },
+  { label: "My batches", href: "/dashboard/operator/my-batches", icon: Package, roles: ["operator"] },
+  { label: "Add a batch", href: "/dashboard/operator/add-batch", icon: Leaf, roles: ["operator"] },
+  { label: "Crops", href: "/dashboard/admin/crops", icon: Leaf, roles: ["admin"] },
+  { label: "Users", href: "/dashboard/admin/users", icon: Users, roles: ["admin"] },
+  { label: "All batches", href: "/dashboard/admin/batches", icon: Package, roles: ["admin"] },
+  { label: "Transactions", href: "/dashboard/admin/transactions", icon: BarChart3, roles: ["admin"] },
   { label: "Assistant", href: "/dashboard/assistant", icon: MessageCircleQuestion, roles: ["user", "operator", "admin"] },
 ];
 

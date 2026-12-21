@@ -1,6 +1,8 @@
 import { requireSession } from "@/lib/session";
 
-import { ProfileForm } from "./profile-form";
+import { ProfileForm } from "@/components/dashboard/profile-form";
+
+export const instant = false;
 
 export default async function ProfilePage() {
   await requireSession("/dashboard/profile");

@@ -2,7 +2,9 @@ import { redirect } from "next/navigation";
 
 import { requireSession, roleHome } from "@/lib/session";
 
-import { BatchesManager } from "../../batches/batches-manager";
+import { BatchesManager } from "@/components/dashboard/batches-manager";
+
+export const instant = false;
 
 export default async function MyBatchesPage() {
   const session = await requireSession("/dashboard/operator/my-batches");

@@ -2,7 +2,9 @@ import { redirect } from "next/navigation";
 
 import { requireSession, roleHome } from "@/lib/session";
 
-import { CropsManager } from "../../crops/crops-manager";
+import { CropsManager } from "@/components/dashboard/crops-manager";
+
+export const instant = false;
 
 export default async function AdminCropsPage() {
   const session = await requireSession("/dashboard/admin/crops");

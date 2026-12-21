@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireSession } from "@/lib/session";
 
-import { AssistantChat } from "./assistant-chat";
+import { AssistantChat } from "@/components/dashboard/assistant-chat";
 
 // This page reads the session (DB-backed) from the verified request.
 // Opt this segment out of instant-navigation validation (like the

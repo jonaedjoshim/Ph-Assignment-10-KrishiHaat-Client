@@ -2,7 +2,9 @@ import { redirect } from "next/navigation";
 
 import { requireSession, roleHome } from "@/lib/session";
 
-import { UserPayments } from "./user-payments";
+import { UserPayments } from "@/components/dashboard/user-payments";
+
+export const instant = false;
 
 export default async function UserPaymentsPage() {
   const session = await requireSession("/dashboard/user/payments");

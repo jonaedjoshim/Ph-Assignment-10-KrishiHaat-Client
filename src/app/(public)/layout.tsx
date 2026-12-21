@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 
-import { Footer } from "@/components/layout/footer";
-import { Navbar } from "@/components/layout/navbar";
+import { Footer } from "@/components/site/footer";
+import { Navbar } from "@/components/site/navbar";
 
 function NavbarFallback() {
   return <div className="h-16 border-b border-border bg-background" aria-hidden="true" />;

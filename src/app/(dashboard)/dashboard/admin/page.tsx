@@ -2,7 +2,9 @@ import { redirect } from "next/navigation";
 
 import { requireSession, roleHome } from "@/lib/session";
 
-import { AdminOverview } from "./admin-overview";
+import { AdminOverview } from "@/components/dashboard/admin-overview";
+
+export const instant = false;
 
 export default async function AdminDashboardPage() {
   const session = await requireSession("/dashboard/admin");

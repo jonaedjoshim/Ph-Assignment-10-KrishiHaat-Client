@@ -2,7 +2,9 @@ import { redirect } from "next/navigation";
 
 import { requireSession, roleHome } from "@/lib/session";
 
-import { UsersManager } from "../../users/users-manager";
+import { UsersManager } from "@/components/dashboard/users-manager";
+
+export const instant = false;
 
 export default async function AdminUsersPageRoute() {
   const session = await requireSession("/dashboard/admin/users");

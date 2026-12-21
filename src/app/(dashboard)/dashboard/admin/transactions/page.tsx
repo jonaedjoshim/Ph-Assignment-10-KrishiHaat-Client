@@ -2,7 +2,9 @@ import { redirect } from "next/navigation";
 
 import { requireSession, roleHome } from "@/lib/session";
 
-import { Transactions } from "../../transactions/transactions";
+import { Transactions } from "@/components/dashboard/transactions";
+
+export const instant = false;
 
 export default async function AdminTransactionsPageRoute() {
   const session = await requireSession("/dashboard/admin/transactions");

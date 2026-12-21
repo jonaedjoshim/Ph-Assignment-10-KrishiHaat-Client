@@ -5,7 +5,7 @@ import { Suspense } from "react";
 
 import { getServerSession } from "@/lib/session";
 
-import { PreorderForm } from "./preorder-form";
+import { PreorderForm } from "@/components/site/preorder-form";
 
 type CropRef = {
   _id: string;

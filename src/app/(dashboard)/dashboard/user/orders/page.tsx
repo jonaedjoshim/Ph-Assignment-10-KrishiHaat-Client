@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
 
-import { OrdersList } from "../../../orders/orders-list";
+import { OrdersList } from "@/components/dashboard/orders-list";
 import { requireSession, roleHome } from "@/lib/session";
+
+export const instant = false;
 
 export default async function UserOrdersPage() {
   const session = await requireSession("/dashboard/user/orders");

@@ -2,7 +2,9 @@ import { redirect } from "next/navigation";
 
 import { requireSession, roleHome } from "@/lib/session";
 
-import { AllBatches } from "../../all-batches/all-batches";
+import { AllBatches } from "@/components/dashboard/all-batches";
+
+export const instant = false;
 
 export default async function AdminBatchesPage() {
   const session = await requireSession("/dashboard/admin/batches");

@@ -2,7 +2,9 @@ import { redirect } from "next/navigation";
 
 import { requireSession, roleHome } from "@/lib/session";
 
-import { BatchOrders } from "../../../orders/batch-orders";
+import { BatchOrders } from "@/components/dashboard/batch-orders";
+
+export const instant = false;
 
 export default async function BatchOrdersPage({
   params,
