@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
+import { districts } from "@/lib/districts";
 import {
   registerSchema,
   type RegisterInput,
@@ -186,14 +187,21 @@ export default function RegisterPage() {
               />
             </Field>
             <Field id="district" label="District" error={errors.district}>
-              <Input
+              <select
                 id="district"
                 name="district"
                 value={form.district}
                 onChange={(event) => setField("district", event.target.value)}
                 aria-invalid={Boolean(errors.district)}
-                className="h-10 rounded-sm"
-              />
+                className="h-10 w-full rounded-sm border border-input bg-background px-3 text-sm text-foreground"
+              >
+                <option value="">Select district</option>
+                {districts.map((district) => (
+                  <option key={district} value={district}>
+                    {district}
+                  </option>
+                ))}
+              </select>
             </Field>
             <Field id="phone" label="Phone (optional)" error={errors.phone}>
               <Input
