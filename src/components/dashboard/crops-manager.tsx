@@ -4,6 +4,14 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
@@ -34,6 +42,7 @@ export function CropsManager() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [confirmCrop, setConfirmCrop] = useState<Crop | null>(null);
   const [form, setForm] = useState({
     name: "",
     nameBn: "",
@@ -234,7 +243,7 @@ export function CropsManager() {
                       variant="ghost"
                       size="sm"
                       className="rounded-sm text-destructive hover:text-destructive"
-                      onClick={() => void removeCrop(crop)}
+                      onClick={() => setConfirmCrop(crop)}
                     >
                       Delete
                     </Button>
@@ -245,6 +254,49 @@ export function CropsManager() {
           )}
         </div>
       </section>
+
+      <Dialog
+        open={confirmCrop !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmCrop(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete this crop?</DialogTitle>
+            <DialogDescription>
+              {confirmCrop
+                ? `"${confirmCrop.name}" will be deleted. If any batch uses it, it will be deactivated instead so batch history stays intact.`
+                : ""}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="rounded-sm"
+              onClick={() => setConfirmCrop(null)}
+            >
+              Keep crop
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              className="rounded-sm"
+              onClick={() => {
+                if (!confirmCrop) return;
+                const crop = confirmCrop;
+                setConfirmCrop(null);
+                void removeCrop(crop);
+              }}
+            >
+              Delete crop
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
