@@ -22,6 +22,8 @@ type Crop = {
   nameBn?: string;
   category: string;
   season?: string;
+  image?: string;
+  description?: string;
   isActive: boolean;
 };
 
@@ -48,7 +50,29 @@ export function CropsManager() {
     nameBn: "",
     category: "Vegetable",
     season: "",
+    image: "",
+    description: "",
   });
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+  const resetCropForm = () => {
+    setEditingId(null);
+    setForm({ name: "", nameBn: "", category: "Vegetable", season: "", image: "", description: "" });
+  };
+
+  const startEdit = (crop: Crop) => {
+    setError(null);
+    setEditingId(crop._id);
+    setForm({
+      name: crop.name,
+      nameBn: crop.nameBn ?? "",
+      category: crop.category,
+      season: crop.season ?? "",
+      image: crop.image ?? "",
+      description: crop.description ?? "",
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const load = async () => {
     setLoading(true);
@@ -72,6 +96,19 @@ export function CropsManager() {
     setSaving(true);
     setError(null);
     try {
+      if (editingId) {
+        const res = await apiFetch<CropResponse>(`/api/crops/${editingId}`, {
+          method: "PATCH",
+          body: JSON.stringify(form),
+        });
+        setCrops((current) =>
+          current.map((item) => (item._id === editingId ? res.data : item)),
+        );
+        resetCropForm();
+        toast.success(`Crop "${res.data.name}" updated.`);
+        return;
+      }
+
       const res = await apiFetch<CropResponse>("/api/crops", {
         method: "POST",
         body: JSON.stringify(form),
@@ -79,7 +116,7 @@ export function CropsManager() {
       setCrops((current) =>
         [...current, res.data].sort((a, b) => a.name.localeCompare(b.name)),
       );
-      setForm({ name: "", nameBn: "", category: "Vegetable", season: "" });
+      resetCropForm();
       toast.success(`Crop "${res.data.name}" added.`);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Could not create crop";
@@ -138,7 +175,7 @@ export function CropsManager() {
       <section className="xl:col-span-4">
         <div className="border border-border bg-white p-6 sm:p-8">
           <p className="text-label font-semibold tracking-label text-primary uppercase">
-            Add crop
+            {editingId ? "Edit crop" : "Add crop"}
           </p>
           <form className="mt-6 space-y-5" onSubmit={handleCreate}>
             <div className="space-y-2">
@@ -186,9 +223,35 @@ export function CropsManager() {
               />
             </div>
             {error ? <p className="text-sm text-destructive">{error}</p> : null}
-            <Button type="submit" disabled={saving} className="rounded-sm">
-              {saving ? "Saving..." : "Add crop"}
-            </Button>
+            <div className="space-y-2">
+              <Label htmlFor="image">Image URL (optional)</Label>
+              <Input
+                id="image"
+                value={form.image}
+                onChange={(e) => setForm((c) => ({ ...c, image: e.target.value }))}
+                className="h-10 rounded-sm"
+                placeholder="https://…"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="description">Description (optional)</Label>
+              <Input
+                id="description"
+                value={form.description}
+                onChange={(e) => setForm((c) => ({ ...c, description: e.target.value }))}
+                className="h-10 rounded-sm"
+              />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" disabled={saving} className="rounded-sm">
+                {saving ? "Saving..." : editingId ? "Save changes" : "Add crop"}
+              </Button>
+              {editingId ? (
+                <Button type="button" variant="outline" disabled={saving} className="rounded-sm" onClick={resetCropForm}>
+                  Cancel edit
+                </Button>
+              ) : null}
+            </div>
           </form>
         </div>
       </section>
@@ -228,7 +291,16 @@ export function CropsManager() {
                       {crop.season ? ` · ${crop.season}` : ""}
                     </p>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="rounded-sm"
+                      onClick={() => startEdit(crop)}
+                    >
+                      Edit
+                    </Button>
                     <Button
                       type="button"
                       variant="outline"
