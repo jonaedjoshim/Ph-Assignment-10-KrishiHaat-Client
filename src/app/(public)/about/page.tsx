@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 
 const fieldImage =
   "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=85";
+const marketImage =
+  "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1400&q=85";
 
 export default function AboutPage() {
   return (
@@ -52,7 +54,8 @@ export default function AboutPage() {
       </section>
 
       <section className="mx-auto max-w-350 px-6 py-20 lg:px-12 lg:py-28">
-        <div className="max-w-2xl">
+        <div className="grid items-end gap-12 lg:grid-cols-12">
+        <div className="max-w-2xl lg:col-span-7">
           <p className="text-label font-semibold tracking-label text-primary uppercase">
             The promise
           </p>
@@ -66,6 +69,18 @@ export default function AboutPage() {
           <Button asChild size="lg" className="mt-8 rounded-sm px-7">
             <Link href="/batches">See open harvests</Link>
           </Button>
+        </div>
+        <div className="lg:col-span-5">
+          <div
+            className="h-72 w-full bg-sage bg-cover bg-center sm:h-96"
+            style={{ backgroundImage: `url('${marketImage}')` }}
+            role="img"
+            aria-label="Fresh produce at a market stall"
+          />
+          <p className="mt-3 text-xs tracking-meta text-muted-foreground uppercase">
+            From the market shelf back to the field
+          </p>
+        </div>
         </div>
       </section>
     </main>

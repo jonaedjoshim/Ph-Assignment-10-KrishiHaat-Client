@@ -89,12 +89,25 @@ async function PaymentResult({
         ) : null}
 
         <div className="mt-8 flex flex-wrap gap-3">
-          <Button asChild className="rounded-sm px-6">
-            <Link href="/dashboard/user/orders">View my orders</Link>
-          </Button>
-          <Button asChild variant="outline" className="rounded-sm px-6">
-            <Link href="/batches">Browse harvests</Link>
-          </Button>
+          {status === "success" ? (
+            <>
+              <Button asChild className="rounded-sm px-6">
+                <Link href="/dashboard/user/orders">View my orders</Link>
+              </Button>
+              <Button asChild variant="outline" className="rounded-sm px-6">
+                <Link href="/batches">Browse harvests</Link>
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button asChild className="rounded-sm px-6">
+                <Link href="/batches">Browse harvests</Link>
+              </Button>
+              <Button asChild variant="outline" className="rounded-sm px-6">
+                <Link href="/dashboard/user/orders">View my orders</Link>
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </main>
