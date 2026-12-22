@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BarChart3,
   LayoutDashboard,
@@ -56,6 +56,14 @@ export function DashboardShell({
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+
+  // Wake the free-tier API as soon as any dashboard page opens so later
+  // in-dashboard navigation does not sit on a cold start.
+  useEffect(() => {
+    const serverUrl =
+      process.env.NEXT_PUBLIC_SERVER_URL ?? "https://krishihaat.onrender.com";
+    fetch(`${serverUrl}/health`).catch(() => {});
+  }, []);
   const items = navItems.filter((item) => item.roles.includes(role));
 
   const handleSignOut = async () => {
