@@ -273,7 +273,7 @@ export function BatchesManager() {
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="harvestDate">Harvest date</Label>
-                <Input id="harvestDate" type="date" value={form.harvestDate} onChange={(e) => setField("harvestDate", e.target.value)} className="h-10 rounded-sm" required />
+                <Input id="harvestDate" type="date" min={new Date().toISOString().slice(0, 10)} value={form.harvestDate} onChange={(e) => setField("harvestDate", e.target.value)} className="h-10 rounded-sm" required />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="district">District</Label>
