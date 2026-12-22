@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { Button } from "@/components/ui/button";
+import { PaymentOrderSummary } from "@/components/site/payment-order-summary";
 
 const copy = {
   success: {
@@ -59,6 +60,10 @@ async function PaymentResult({
         <p className="mt-5 max-w-lg text-sm leading-7 text-muted-foreground">
           {current.body}
         </p>
+
+        {status === "success" ? (
+          <PaymentOrderSummary orderId={query.orderId} tranId={query.tranId} />
+        ) : null}
 
         {query.orderId || query.tranId || query.status ? (
           <dl className="mt-8 space-y-2 border-t border-border pt-6 text-sm">
