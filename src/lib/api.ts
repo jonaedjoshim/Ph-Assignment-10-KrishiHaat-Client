@@ -1,7 +1,7 @@
 import { getAuthToken } from "@/lib/auth-client";
 
 const serverUrl =
-  process.env.NEXT_PUBLIC_SERVER_URL ?? "http://localhost:5000";
+  process.env.NEXT_PUBLIC_SERVER_URL ?? "https://krishihaat.onrender.com";
 
 export async function apiFetch<T>(
   path: string,

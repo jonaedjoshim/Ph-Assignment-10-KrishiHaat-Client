@@ -48,7 +48,7 @@ const normalize = (params: SearchParams) => {
 };
 
 async function getBatches(query: ReturnType<typeof normalize>): Promise<BatchResponse> {
-  const base = process.env.NEXT_PUBLIC_SERVER_URL ?? "http://localhost:5000";
+  const base = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://krishihaat.onrender.com";
   const params = new URLSearchParams();
   params.set("limit", "9");
   params.set("page", String(query.page));

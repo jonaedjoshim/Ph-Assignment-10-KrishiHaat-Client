@@ -13,7 +13,7 @@ const marketImage =
   "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1000&q=85";
 
 async function getLatestBatches(): Promise<BatchCardData[]> {
-  const base = process.env.NEXT_PUBLIC_SERVER_URL ?? "http://localhost:5000";
+  const base = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://krishihaat.onrender.com";
   try {
     const response = await fetch(
       `${base}/api/batches?limit=12&page=1&sort=harvestDate&order=asc`,

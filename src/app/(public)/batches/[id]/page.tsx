@@ -45,7 +45,7 @@ const fallbackImage =
   "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=85";
 
 async function getBatch(id: string): Promise<BatchItem | null> {
-  const base = process.env.NEXT_PUBLIC_SERVER_URL ?? "http://localhost:5000";
+  const base = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://krishihaat.onrender.com";
   const response = await fetch(`${base}/api/batches/${id}`, {
     cache: "no-store",
   });

@@ -78,7 +78,7 @@ Environment (`.env.local`): `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SERVER_URL`,
 `NEXT_PUBLIC_IMGBB_API_KEY`. All secrets stay in env files — never commit them.
 
 The matching server must be running (`npm run dev` in the server repo,
-http://localhost:5000) with the **same** `MONGODB_URI` database.
+https://krishihaat.onrender.com) with the **same** `MONGODB_URI` database.
 JWTs are issued by BetterAuth's JWT plugin; the server verifies them via
 this app's JWKS endpoint, so `BETTER_AUTH_URL` here must equal the server's
 `CLIENT_URL`.
