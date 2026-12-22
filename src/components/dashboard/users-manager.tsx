@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Check } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,7 @@ type AppUser = {
   _id: string;
   name: string;
   email: string;
+  image?: string;
   role: "user" | "operator" | "admin";
   phone?: string;
   district?: string;
@@ -23,6 +25,19 @@ type UsersResponse = {
   items: AppUser[];
   total: number;
 };
+
+const roleBadgeClass: Record<AppUser["role"], string> = {
+  user: "border-primary/30 bg-sage text-primary",
+  operator: "border-accent bg-accent/10 text-primary",
+  admin: "border-primary bg-primary text-white",
+};
+
+const formatDate = (value: string) =>
+  new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(value));
 
 export function UsersManager() {
   const [users, setUsers] = useState<AppUser[]>([]);
@@ -84,15 +99,17 @@ export function UsersManager() {
 
   return (
     <div className="border border-border bg-white">
-      <div className="border-b border-border px-6 py-5">
-        <p className="font-heading text-2xl text-primary">Accounts</p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {loading ? "Loading..." : `${users.length} ${users.length === 1 ? "user" : "users"}`}
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-6 py-5">
+        <div>
+          <p className="font-heading text-2xl text-primary">Accounts</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {`${users.length} ${users.length === 1 ? "user" : "users"}`}
+          </p>
+        </div>
         <select
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
-          className="mt-4 h-10 rounded-sm border border-input bg-background px-3 text-sm"
+          className="h-10 rounded-sm border border-input bg-background px-3 text-sm"
           aria-label="Filter users by role"
         >
           <option value="">All roles</option>
@@ -107,55 +124,89 @@ export function UsersManager() {
         </div>
       ) : null}
       {!loading && users.length === 0 ? (
-        <div className="px-6 py-10 text-sm text-muted-foreground">No users yet.</div>
+        <div className="px-6 py-10 text-sm text-muted-foreground">
+          No users match this filter yet.
+        </div>
       ) : (
         <div className="divide-y divide-border">
-          {users.map((user) => (
-            <div
-              key={user._id}
-              className="flex flex-wrap items-start justify-between gap-4 px-6 py-5"
-            >
-              <div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <p className="font-medium text-primary">{user.name}</p>
-                  <span className="border border-border px-2 py-0.5 text-xs tracking-meta text-muted-foreground uppercase">
-                    {user.role}
+          {users.map((user) => {
+            const meta = [
+              user.farmName,
+              user.district,
+              user.phone,
+              user.createdAt ? `Joined ${formatDate(user.createdAt)}` : null,
+            ].filter(Boolean);
+            return (
+              <div
+                key={user._id}
+                className="flex flex-wrap items-center gap-4 px-6 py-5"
+              >
+                {user.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={user.image}
+                    alt=""
+                    className="size-11 shrink-0 rounded-full object-cover ring-2 ring-sage"
+                  />
+                ) : (
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white ring-2 ring-sage">
+                    {user.name.charAt(0).toUpperCase()}
                   </span>
-                  {user.role === "operator" ? (
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-medium text-primary">{user.name}</p>
                     <span
-                      className={`border px-2 py-0.5 text-xs tracking-meta uppercase ${
-                        user.isVerified
-                          ? "border-primary bg-sage text-primary"
-                          : "border-border text-muted-foreground"
-                      }`}
+                      className={`border px-2 py-0.5 text-xs tracking-meta uppercase ${roleBadgeClass[user.role]}`}
                     >
-                      {user.isVerified ? "verified" : "unverified"}
+                      {user.role}
                     </span>
-                  ) : null}
+                    {user.role === "operator" ? (
+                      <span
+                        className={`inline-flex items-center gap-1 border px-2 py-0.5 text-xs tracking-meta uppercase ${
+                          user.isVerified
+                            ? "border-primary/30 bg-sage text-primary"
+                            : "border-accent bg-accent/10 text-primary"
+                        }`}
+                      >
+                        {user.isVerified ? (
+                          <>
+                            <Check className="size-3" /> verified
+                          </>
+                        ) : (
+                          "unverified"
+                        )}
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="mt-1 truncate text-sm text-muted-foreground">
+                    {user.email}
+                  </p>
+                  <p className="mt-1 text-xs tracking-meta text-muted-foreground uppercase">
+                    {meta.length
+                      ? meta.join(" · ")
+                      : "No farm, district or phone added yet"}
+                  </p>
                 </div>
-                <p className="mt-1 text-sm text-muted-foreground">{user.email}</p>
-                <p className="mt-1 text-xs tracking-meta text-muted-foreground uppercase">
-                  {[user.farmName, user.district, user.phone].filter(Boolean).join(" · ") || "No farm, district or phone added yet"}
-                </p>
+                {user.role === "operator" ? (
+                  <Button
+                    type="button"
+                    variant={user.isVerified ? "outline" : "default"}
+                    size="sm"
+                    disabled={savingId === user._id}
+                    className="shrink-0 rounded-sm"
+                    onClick={() => void toggleVerification(user)}
+                  >
+                    {savingId === user._id
+                      ? "Saving..."
+                      : user.isVerified
+                        ? "Unverify"
+                        : "Verify"}
+                  </Button>
+                ) : null}
               </div>
-              {user.role === "operator" ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={savingId === user._id}
-                  className="rounded-sm"
-                  onClick={() => void toggleVerification(user)}
-                >
-                  {savingId === user._id
-                    ? "Saving..."
-                    : user.isVerified
-                      ? "Unverify"
-                      : "Verify"}
-                </Button>
-              ) : null}
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
