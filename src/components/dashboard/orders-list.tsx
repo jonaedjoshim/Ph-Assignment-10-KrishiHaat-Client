@@ -68,6 +68,11 @@ export function OrdersList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState("");
+  const [highlightId, setHighlightId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setHighlightId(new URLSearchParams(window.location.search).get("orderId"));
+  }, []);
 
   useEffect(() => {
     const load = async () => {
@@ -160,7 +165,14 @@ export function OrdersList() {
             batch?.code ||
             "Harvest batch";
           return (
-            <div key={order._id} className="px-6 py-5">
+            <div
+              key={order._id}
+              className={
+                order._id === highlightId
+                  ? "bg-accent/10 px-6 py-5 ring-1 ring-accent ring-inset"
+                  : "px-6 py-5"
+              }
+            >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <p className="font-medium text-primary">{title}</p>

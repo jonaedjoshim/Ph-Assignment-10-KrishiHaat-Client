@@ -152,7 +152,7 @@ export function Transactions() {
                 </div>
                 {order?._id ? (
                   <Link
-                    href={`/orders?orderId=${order._id}`}
+                    href={`/dashboard/user/orders?orderId=${order._id}`}
                     className="mt-3 inline-block text-xs font-medium text-primary underline"
                   >
                     View order
