@@ -40,7 +40,7 @@ export function Navbar() {
   useEffect(() => {
     const serverUrl =
       process.env.NEXT_PUBLIC_SERVER_URL ?? "https://krishihaat.onrender.com";
-    fetch(`${serverUrl}/health`).catch(() => {});
+    fetch(`${serverUrl}/api/crops?limit=1`).catch(() => {});
   }, []);
   const { data: session, isPending } = authClient.useSession();
 
