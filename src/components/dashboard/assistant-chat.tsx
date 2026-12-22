@@ -42,9 +42,13 @@ export function AssistantChat() {
     setInput("");
     setLoading(true);
 
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 60_000);
+
     try {
       const res = await apiFetch<AssistantResponse>("/api/assistant", {
         method: "POST",
+        signal: controller.signal,
         body: JSON.stringify({
           message: question,
           ...(interactionId
@@ -60,11 +64,14 @@ export function AssistantChat() {
       setInteractionId(res.data.interactionId);
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "The assistant is unavailable right now. Please try again.",
+        err instanceof Error && err.name === "AbortError"
+          ? "The assistant took too long to reply (the server may have been asleep). Please try again."
+          : err instanceof Error
+            ? err.message
+            : "The assistant is unavailable right now. Please try again.",
       );
     } finally {
+      clearTimeout(timeout);
       setLoading(false);
     }
   };
@@ -92,7 +99,10 @@ export function AssistantChat() {
         )}
 
         {loading ? (
-          <p className="text-sm text-muted-foreground">Thinking…</p>
+          <p className="text-sm text-muted-foreground">
+            Thinking… (first reply after the server sleeps can take up to a
+            minute)
+          </p>
         ) : null}
         {error ? (
           <p className="border border-border bg-background px-4 py-3 text-sm leading-6 text-destructive">

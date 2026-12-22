@@ -152,4 +152,9 @@
     background: var(--harvest);
     color: var(--charcoal);
   }
+
+  /* Keep native select arrows off the right border everywhere. */
+  select {
+    padding-right: 2.5rem !important;
+  }
 }
