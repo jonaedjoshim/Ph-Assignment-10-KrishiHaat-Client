@@ -111,16 +111,21 @@ export function DashboardShell({
           <Link href="/" className="font-heading text-2xl tracking-logo text-white">
             KrishiHaat<span className="ml-2 inline-block size-2 bg-accent align-middle" />
           </Link>
-          <div className="mt-3 flex items-center gap-2">
+          <div className="mt-4 flex items-center gap-3">
             {userImage ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={userImage} alt="" className="size-7 rounded-full object-cover" />
+              <img src={userImage} alt="" className="size-9 rounded-full object-cover ring-2 ring-sage" />
             ) : (
-              <span className="flex size-7 items-center justify-center rounded-full bg-sage text-xs font-semibold text-primary">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-sm font-semibold text-white ring-2 ring-sage">
                 {userName.charAt(0).toUpperCase()}
               </span>
             )}
-            <p className="truncate text-xs text-white/60">{userName}</p>
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-sm font-medium text-white">{userName}</p>
+              <p className="text-xs text-white/60 capitalize">
+                {role === "admin" ? "Admin" : role === "operator" ? "Farmer group" : "Buyer"}
+              </p>
+            </div>
           </div>
         </div>
         {nav}
@@ -146,9 +151,9 @@ export function DashboardShell({
             <div className="hidden items-center gap-2 sm:flex">
               {userImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={userImage} alt="" className="size-8 rounded-full object-cover" />
+                <img src={userImage} alt="" className="size-9 rounded-full object-cover ring-2 ring-sage" />
               ) : (
-                <span className="flex size-8 items-center justify-center rounded-full bg-sage text-xs font-semibold text-primary">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white ring-2 ring-sage">
                   {userName.charAt(0).toUpperCase()}
                 </span>
               )}

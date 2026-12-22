@@ -103,7 +103,7 @@ export function Navbar() {
                       className="size-6 rounded-full object-cover"
                     />
                   ) : (
-                    <span className="flex size-6 items-center justify-center rounded-sm bg-sage text-xs font-semibold text-primary">
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white ring-2 ring-sage">
                       {(user.name ?? "K").charAt(0).toUpperCase()}
                     </span>
                   )}
