@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ChevronDown,
   LayoutDashboard,
@@ -35,6 +35,13 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  // Wake the free-tier API early so the first data request is not a cold start.
+  useEffect(() => {
+    const serverUrl =
+      process.env.NEXT_PUBLIC_SERVER_URL ?? "https://krishihaat.onrender.com";
+    fetch(`${serverUrl}/health`).catch(() => {});
+  }, []);
   const { data: session, isPending } = authClient.useSession();
 
   const user = session?.user;
