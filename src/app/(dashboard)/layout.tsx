@@ -1,4 +1,5 @@
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { PageTransition } from "@/components/site/page-transition";
 import { requireSession } from "@/lib/session";
 
 export const instant = false;
@@ -17,7 +18,7 @@ export default async function DashboardLayout({
       userName={session.user.name ?? session.user.email}
       userImage={session.user.image ?? undefined}
     >
-      {children}
+      <PageTransition>{children}</PageTransition>
     </DashboardShell>
   );
 }

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 
 import { Footer } from "@/components/site/footer";
 import { Navbar } from "@/components/site/navbar";
+import { PageTransition } from "@/components/site/page-transition";
 
 function NavbarFallback() {
   return <div className="h-16 border-b border-border bg-background" aria-hidden="true" />;
@@ -13,7 +14,9 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={<NavbarFallback />}>
         <Navbar />
       </Suspense>
-      <div className="flex-1">{children}</div>
+      <div className="flex-1">
+        <PageTransition>{children}</PageTransition>
+      </div>
       <Footer />
     </div>
   );

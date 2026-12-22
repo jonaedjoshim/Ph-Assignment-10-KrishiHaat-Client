@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { DemoAccounts } from "@/components/site/demo-accounts";
+import { PageTransition } from "@/components/site/page-transition";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
@@ -30,7 +31,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
 
       <section className="flex items-center justify-center bg-background px-6 py-12 sm:px-12">
         <div className="w-full max-w-md">
-          {children}
+          <PageTransition>{children}</PageTransition>
           <div className="mt-10 lg:hidden">
             <DemoAccounts />
           </div>
