@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { BatchCard, type BatchCardData } from "@/components/site/batch-card";
 import { MotionReveal } from "@/components/site/motion-reveal";
+import { districts } from "@/lib/districts";
 import { getServerSession, roleHome } from "@/lib/session";
 
 const fieldImage =
@@ -59,8 +60,8 @@ export default async function Home() {
     <main className="min-h-screen bg-background text-foreground">
       {/* Editorial hero: split, asymmetric, image overlapping a sage block */}
       <section className="mx-auto max-w-350 px-6 pt-14 pb-20 lg:px-12 lg:pt-20 lg:pb-28">
-        <div className="grid items-end gap-12 lg:grid-cols-12 lg:gap-8">
-          <MotionReveal className="lg:col-span-7 lg:pb-8">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
+          <MotionReveal className="flex h-full flex-col justify-center lg:col-span-7">
             <p className="text-label font-semibold tracking-label text-primary uppercase">
               Rajshahi · Himsagar · June
             </p>
@@ -90,9 +91,44 @@ export default async function Home() {
                 <Link href={sellHref}>Sell your harvest</Link>
               </Button>
             </div>
+
+            <form
+              action="/batches"
+              method="GET"
+              className="mt-8 flex max-w-xl items-stretch gap-2 border border-border bg-white p-2"
+            >
+              <label htmlFor="home-search" className="sr-only">
+                Search harvests
+              </label>
+              <input
+                id="home-search"
+                name="search"
+                placeholder="Search crop, district or farm…"
+                className="min-w-0 flex-1 bg-transparent px-3 text-sm outline-none"
+              />
+              <label htmlFor="home-district" className="sr-only">
+                District
+              </label>
+              <select
+                id="home-district"
+                name="district"
+                defaultValue=""
+                className="hidden border-l border-border bg-transparent px-3 text-sm sm:block"
+              >
+                <option value="">All districts</option>
+                {districts.map((district) => (
+                  <option key={district} value={district}>
+                    {district}
+                  </option>
+                ))}
+              </select>
+              <Button type="submit" size="sm" className="shrink-0 rounded-sm">
+                Search harvests
+              </Button>
+            </form>
           </MotionReveal>
 
-          <MotionReveal className="lg:col-span-5" delay={0.15}>
+          <MotionReveal className="flex h-full flex-col lg:col-span-5" delay={0.15}>
             <div
               className="h-95 w-full bg-sage bg-cover bg-center sm:h-130"
               style={{ backgroundImage: `url('${fieldImage}')` }}
