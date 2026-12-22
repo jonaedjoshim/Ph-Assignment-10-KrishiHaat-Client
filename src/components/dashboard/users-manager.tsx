@@ -27,9 +27,9 @@ type UsersResponse = {
 };
 
 const roleBadgeClass: Record<AppUser["role"], string> = {
-  user: "border-primary/30 bg-sage text-primary",
-  operator: "border-accent bg-accent/10 text-primary",
-  admin: "border-primary bg-primary text-white",
+  user: "bg-sage text-primary",
+  operator: "bg-accent/10 text-primary",
+  admin: "bg-primary text-white",
 };
 
 const formatDate = (value: string) =>
@@ -195,7 +195,7 @@ export function UsersManager() {
                   </td>
                   <td className="px-4 py-4">
                     <span
-                      className={`border px-2 py-0.5 text-xs tracking-meta uppercase ${roleBadgeClass[user.role]}`}
+                      className={`px-2 py-0.5 text-xs tracking-meta uppercase ${roleBadgeClass[user.role]}`}
                     >
                       {user.role}
                     </span>
@@ -203,10 +203,10 @@ export function UsersManager() {
                   <td className="px-4 py-4">
                     {user.role === "operator" ? (
                       <span
-                        className={`inline-flex items-center gap-1 border px-2 py-0.5 text-xs tracking-meta uppercase ${
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs tracking-meta uppercase ${
                           user.isVerified
-                            ? "border-primary/30 bg-sage text-primary"
-                            : "border-accent bg-accent/10 text-primary"
+                            ? "bg-sage text-primary"
+                            : "bg-accent/10 text-primary"
                         }`}
                       >
                         {user.isVerified ? (
