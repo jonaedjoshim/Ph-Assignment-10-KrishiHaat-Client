@@ -22,7 +22,7 @@ export type BatchCardData = {
 };
 
 const fallbackImage =
-  "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85";
+  "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=70";
 
 const formatDate = (value: string) =>
   new Intl.DateTimeFormat("en-GB", {
@@ -33,7 +33,10 @@ const formatDate = (value: string) =>
 
 export function BatchCard({ batch }: { batch: BatchCardData }) {
   const crop = typeof batch.cropId === "string" ? null : batch.cropId;
-  const image = batch.image || crop?.image || fallbackImage;
+  const image = (batch.image || crop?.image || fallbackImage).replace(
+    /w=1200/g,
+    "w=700",
+  );
   const cropName = crop?.name ?? batch.cropName ?? "Harvest";
   const soldOut = batch.availableKg <= 0;
 
