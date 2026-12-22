@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { DemoAccounts } from "@/components/site/demo-accounts";
+
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
@@ -15,6 +17,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             Pre-order before the harvest, know the grower by name, and pay a
             fair price directly to the people who raised the crop.
           </p>
+          <div className="mt-10 max-w-md">
+            <DemoAccounts variant="dark" />
+          </div>
         </div>
 
         <div className="border-t border-white/15 pt-6 text-xs tracking-meta text-white/60">
@@ -24,7 +29,12 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       </section>
 
       <section className="flex items-center justify-center bg-background px-6 py-12 sm:px-12">
-        <div className="w-full max-w-md">{children}</div>
+        <div className="w-full max-w-md">
+          {children}
+          <div className="mt-10 lg:hidden">
+            <DemoAccounts />
+          </div>
+        </div>
       </section>
     </main>
   );
