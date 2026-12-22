@@ -39,6 +39,17 @@ const formatDate = (value: string) =>
     year: "numeric",
   }).format(new Date(value));
 
+const COLUMN_HEADERS = [
+  "User",
+  "Email",
+  "Phone",
+  "District",
+  "Role",
+  "Verification",
+  "Joined",
+  "Action",
+] as const;
+
 export function UsersManager() {
   const [users, setUsers] = useState<AppUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -128,39 +139,68 @@ export function UsersManager() {
           No users match this filter yet.
         </div>
       ) : (
-        <div className="divide-y divide-border">
-          {users.map((user) => {
-            const meta = [
-              user.farmName,
-              user.district,
-              user.phone,
-              user.createdAt ? `Joined ${formatDate(user.createdAt)}` : null,
-            ].filter(Boolean);
-            return (
-              <div
-                key={user._id}
-                className="flex flex-wrap items-center gap-4 px-6 py-5"
-              >
-                {user.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={user.image}
-                    alt=""
-                    className="size-11 shrink-0 rounded-full object-cover ring-2 ring-sage"
-                  />
-                ) : (
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white ring-2 ring-sage">
-                    {user.name.charAt(0).toUpperCase()}
-                  </span>
-                )}
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-medium text-primary">{user.name}</p>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-190 border-collapse text-left">
+            <thead>
+              <tr className="border-b border-border bg-background">
+                {COLUMN_HEADERS.map((header) => (
+                  <th
+                    key={header}
+                    className={`px-4 py-3 text-xs font-semibold tracking-meta text-muted-foreground uppercase ${
+                      header === "Action" ? "text-right" : ""
+                    }`}
+                  >
+                    {header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {users.map((user) => (
+                <tr key={user._id} className="align-middle">
+                  <td className="px-4 py-4">
+                    <div className="flex items-center gap-3">
+                      {user.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={user.image}
+                          alt=""
+                          className="size-10 shrink-0 rounded-full object-cover ring-2 ring-sage"
+                        />
+                      ) : (
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white ring-2 ring-sage">
+                          {user.name.charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-primary">
+                          {user.name}
+                        </p>
+                        {user.farmName ? (
+                          <p className="truncate text-xs text-muted-foreground">
+                            {user.farmName}
+                          </p>
+                        ) : null}
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-4 py-4 text-sm text-muted-foreground">
+                    {user.email}
+                  </td>
+                  <td className="px-4 py-4 text-sm whitespace-nowrap text-muted-foreground">
+                    {user.phone || "—"}
+                  </td>
+                  <td className="px-4 py-4 text-sm whitespace-nowrap text-muted-foreground">
+                    {user.district || "—"}
+                  </td>
+                  <td className="px-4 py-4">
                     <span
                       className={`border px-2 py-0.5 text-xs tracking-meta uppercase ${roleBadgeClass[user.role]}`}
                     >
                       {user.role}
                     </span>
+                  </td>
+                  <td className="px-4 py-4">
                     {user.role === "operator" ? (
                       <span
                         className={`inline-flex items-center gap-1 border px-2 py-0.5 text-xs tracking-meta uppercase ${
@@ -177,36 +217,37 @@ export function UsersManager() {
                           "unverified"
                         )}
                       </span>
-                    ) : null}
-                  </div>
-                  <p className="mt-1 truncate text-sm text-muted-foreground">
-                    {user.email}
-                  </p>
-                  <p className="mt-1 text-xs tracking-meta text-muted-foreground uppercase">
-                    {meta.length
-                      ? meta.join(" · ")
-                      : "No farm, district or phone added yet"}
-                  </p>
-                </div>
-                {user.role === "operator" ? (
-                  <Button
-                    type="button"
-                    variant={user.isVerified ? "outline" : "default"}
-                    size="sm"
-                    disabled={savingId === user._id}
-                    className="shrink-0 rounded-sm"
-                    onClick={() => void toggleVerification(user)}
-                  >
-                    {savingId === user._id
-                      ? "Saving..."
-                      : user.isVerified
-                        ? "Unverify"
-                        : "Verify"}
-                  </Button>
-                ) : null}
-              </div>
-            );
-          })}
+                    ) : (
+                      <span className="text-sm text-muted-foreground">—</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-4 text-sm whitespace-nowrap text-muted-foreground">
+                    {user.createdAt ? formatDate(user.createdAt) : "—"}
+                  </td>
+                  <td className="px-4 py-4 text-right">
+                    {user.role === "operator" ? (
+                      <Button
+                        type="button"
+                        variant={user.isVerified ? "outline" : "default"}
+                        size="sm"
+                        disabled={savingId === user._id}
+                        className="rounded-sm"
+                        onClick={() => void toggleVerification(user)}
+                      >
+                        {savingId === user._id
+                          ? "Saving..."
+                          : user.isVerified
+                            ? "Unverify"
+                            : "Verify"}
+                      </Button>
+                    ) : (
+                      <span className="text-sm text-muted-foreground">—</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </div>
