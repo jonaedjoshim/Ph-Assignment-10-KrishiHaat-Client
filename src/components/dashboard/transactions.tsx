@@ -147,7 +147,7 @@ export function Transactions() {
                         : "border-border text-muted-foreground"
                     }`}
                   >
-                    {payment.status.replace("_", " ")}
+                    {payment.status.replace("_", " ").toUpperCase()}
                   </span>
                 </div>
                 {order?._id ? (
