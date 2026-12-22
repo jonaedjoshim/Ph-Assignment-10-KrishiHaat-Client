@@ -58,9 +58,23 @@ async function getBatches(query: ReturnType<typeof normalize>): Promise<BatchRes
   if (query.district) params.set("district", query.district);
   if (query.category) params.set("category", query.category);
 
-  const response = await fetch(`${base}/api/batches?${params.toString()}`, {
-    cache: "no-store",
-  });
+  const doFetch = () =>
+    fetch(`${base}/api/batches?${params.toString()}`, {
+      cache: "no-store",
+    });
+
+  let response: Response;
+  try {
+    response = await doFetch();
+  } catch {
+    // Free-tier API may be cold-starting; retry once after a pause.
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    response = await doFetch();
+  }
+  if (!response.ok && [502, 503, 504].includes(response.status)) {
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    response = await doFetch();
+  }
   if (!response.ok) throw new Error("Harvests are unavailable right now");
 
   return (await response.json()) as BatchResponse;

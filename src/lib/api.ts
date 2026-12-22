@@ -15,7 +15,23 @@ export async function apiFetch<T>(
   }
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
-  const response = await fetch(`${serverUrl}${path}`, { ...init, headers });
+  const isGet = !init.method || init.method.toUpperCase() === "GET";
+  const doFetch = () => fetch(`${serverUrl}${path}`, { ...init, headers });
+
+  let response: Response;
+  try {
+    response = await doFetch();
+  } catch (error) {
+    // Free-tier API may be cold-starting; retry GETs once after a pause.
+    if (!isGet) throw error;
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    response = await doFetch();
+  }
+
+  if (isGet && [502, 503, 504].includes(response.status)) {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    response = await doFetch();
+  }
   const data = (await response.json().catch(() => null)) as
     | { success?: boolean; message?: string }
     | T
