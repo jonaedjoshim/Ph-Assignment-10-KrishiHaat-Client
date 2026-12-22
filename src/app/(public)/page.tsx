@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { BatchCard, type BatchCardData } from "@/components/site/batch-card";
 import { MotionReveal } from "@/components/site/motion-reveal";
+import { getServerSession, roleHome } from "@/lib/session";
 
 const fieldImage =
   "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=85";
@@ -14,21 +15,36 @@ const marketImage =
 
 async function getLatestBatches(): Promise<BatchCardData[]> {
   const base = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://krishihaat.onrender.com";
-  try {
-    const response = await fetch(
-      `${base}/api/batches?limit=12&page=1&sort=harvestDate&order=asc`,
-      { cache: "no-store" },
-    );
-    if (!response.ok) return [];
-    const data = (await response.json()) as { items?: BatchCardData[] };
-    return (data.items ?? []).filter((b) => b.availableKg > 0).slice(0, 6);
-  } catch {
-    return [];
+  // One retry: the free-tier API may be cold-starting on the first hit.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await fetch(
+        `${base}/api/batches?limit=12&page=1&sort=harvestDate&order=asc`,
+        { next: { revalidate: 60 } },
+      );
+      if (!response.ok) throw new Error("batches unavailable");
+      const data = (await response.json()) as { items?: BatchCardData[] };
+      return (data.items ?? []).filter((b) => b.availableKg > 0).slice(0, 6);
+    } catch {
+      if (attempt === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+      }
+    }
   }
+  return [];
 }
 
 export default async function Home() {
-  const latestBatches = await getLatestBatches();
+  const [latestBatches, session] = await Promise.all([
+    getLatestBatches(),
+    getServerSession(),
+  ]);
+  const role = session?.user.role ?? "user";
+  const sellHref = session
+    ? role === "operator"
+      ? "/dashboard/operator/add-batch"
+      : roleHome(role)
+    : "/register";
   const featuredBatch =
     latestBatches.find((batch) =>
       (batch.title ?? "").toLowerCase().includes("himsagar"),
@@ -71,7 +87,7 @@ export default async function Home() {
                 variant="outline"
                 className="rounded-sm border-foreground/25 bg-transparent px-7 hover:bg-sage hover:text-primary"
               >
-                <Link href="/register">Sell your harvest</Link>
+                <Link href={sellHref}>Sell your harvest</Link>
               </Button>
             </div>
           </MotionReveal>
@@ -83,7 +99,7 @@ export default async function Home() {
               role="img"
               aria-label="Green harvest field in natural sunlight"
             />
-            <div className="-mt-6 ml-6 border-l-4 border-accent bg-sage px-6 py-5 sm:-mt-10 sm:ml-10 sm:px-8 sm:py-6">
+            <div className="mt-6 border-l-4 border-accent bg-sage px-6 py-5 sm:px-8 sm:py-6">
               <p className="font-heading text-2xl leading-tight text-primary sm:text-3xl">
                 2,000 kg reserved
                 <br />
