@@ -180,11 +180,12 @@ export default async function Home() {
       <section id="farmers" className="mx-auto max-w-350 px-6 py-24 lg:px-12 lg:py-32">
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
-            <div
-              className="h-80 w-17/20 bg-cover bg-center sm:h-115"
-              style={{ backgroundImage: `url('${harvestImage}')` }}
-              role="img"
-              aria-label="Farmer working in a field at harvest time"
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={harvestImage}
+              alt="Farmer working in a field at harvest time"
+              loading="lazy"
+              className="h-80 w-17/20 object-cover sm:h-115"
             />
             <p className="mt-4 max-w-xs text-xs leading-5 tracking-wide text-muted-foreground uppercase">
               Photographed in the field · natural light, no studio
@@ -249,11 +250,12 @@ export default async function Home() {
 
             <div className="lg:col-span-7">
               <div className="flex flex-col gap-4">
-                <div
-                  className="h-65 bg-cover bg-center sm:h-95"
-                  style={{ backgroundImage: `url('${marketImage}')` }}
-                  role="img"
-                  aria-label="Fresh produce at a market"
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={marketImage}
+                  alt="Fresh produce at a market"
+                  loading="lazy"
+                  className="h-65 w-full object-cover sm:h-95"
                 />
                 <div className="bg-white p-6 text-primary sm:mb-0 sm:p-8">
                   <p className="font-heading text-3xl leading-none">

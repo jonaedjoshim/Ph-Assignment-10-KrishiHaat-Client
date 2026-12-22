@@ -79,11 +79,12 @@ export default function AboutPage() {
           </Button>
         </div>
         <div className="lg:col-span-5">
-          <div
-            className="h-72 w-full bg-sage bg-cover bg-center sm:h-96"
-            style={{ backgroundImage: `url('${marketImage}')` }}
-            role="img"
-            aria-label="Fresh produce at a market stall"
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={marketImage}
+            alt="Fresh produce at a market stall"
+            loading="lazy"
+            className="h-72 w-full object-cover sm:h-96"
           />
           <p className="mt-3 text-xs tracking-meta text-muted-foreground uppercase">
             From the market shelf back to the field

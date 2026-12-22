@@ -43,11 +43,12 @@ export function BatchCard({ batch }: { batch: BatchCardData }) {
   return (
     <article className="flex h-full flex-col border border-border bg-white">
       <div className="relative">
-        <div
-          className="h-48 w-full bg-cover bg-center"
-          style={{ backgroundImage: `url('${image}')` }}
-          role="img"
-          aria-label={`${cropName} batch from ${batch.district}`}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={image}
+          alt={`${cropName} batch from ${batch.district}`}
+          loading="lazy"
+          className="h-48 w-full object-cover"
         />
         {soldOut ? (
           <span className="absolute top-3 left-3 bg-primary px-2 py-1 text-xs font-semibold tracking-wide text-white uppercase">
