@@ -16,11 +16,12 @@ price — no middlemen.
 
 | Role | Email | Password | Notes |
 |---|---|---|---|
-| Admin | `admin@krishihaat.com` | `Admin@12345` | crop CRUD, verify operators, all batches/transactions |
-| Operator (verified) | `operator@krishihaat.com` | `Operator@12345` | Barind Mango Growers, Rajshahi — can create batches |
-| Operator (verified) | `operator2@krishihaat.com` | `Operator@12345` | Sundarbans Honey Collective, Satkhira |
-| Operator (pending) | `pending@krishihaat.com` | `Operator@12345` | shows the verification banner; blocked from adding batches |
-| User (buyer) | `user@krishihaat.com` | `User@12345` | has seeded paid orders |
+| Admin | `admin@demo-krishi.com` | `AdminKrishi` | crop CRUD, verify operators, all batches/transactions |
+| Operator (verified) | `farmer@demo-krishi.com` | `FarmerKrishi` | Barind Mango Growers, Rajshahi — can create batches, has seeded batches/orders |
+| Operator (pending) | `pending@demo-krishi.com` | `FarmerKrishi` | shows the verification banner; blocked from adding batches |
+| User (buyer) | `customer@demo-krishi.com` | `CustomerKrishi` | has seeded paid orders + payment history |
+
+To recreate on a fresh database: register each account on the site (admin first as a normal user, farmers as Operator), then in MongoDB set the admin user's `role` to `"admin"` and the farmer user's `isVerified` to `true`, then run the server seed (`npm run seed`).
 
 Seed data (8 crops, 10 batches in open / sold-out / dispatched / delivered /
 cancelled states, 14 paid orders) is created by the server seed script — see
