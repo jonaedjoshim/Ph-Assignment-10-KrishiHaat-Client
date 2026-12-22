@@ -44,10 +44,12 @@ const navItems: NavItem[] = [
 export function DashboardShell({
   role,
   userName,
+  userImage,
   children,
 }: {
   role: AppRole;
   userName: string;
+  userImage?: string;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -109,7 +111,17 @@ export function DashboardShell({
           <Link href="/" className="font-heading text-2xl tracking-logo text-white">
             KrishiHaat<span className="ml-2 inline-block size-2 bg-accent align-middle" />
           </Link>
-          <p className="mt-3 truncate text-xs text-white/60">{userName}</p>
+          <div className="mt-3 flex items-center gap-2">
+            {userImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={userImage} alt="" className="size-7 rounded-full object-cover" />
+            ) : (
+              <span className="flex size-7 items-center justify-center rounded-full bg-sage text-xs font-semibold text-primary">
+                {userName.charAt(0).toUpperCase()}
+              </span>
+            )}
+            <p className="truncate text-xs text-white/60">{userName}</p>
+          </div>
         </div>
         {nav}
       </aside>
@@ -130,9 +142,27 @@ export function DashboardShell({
               Dashboard
             </p>
           </div>
-          <Link href="/" className="text-xs font-medium tracking-nav text-primary uppercase hover:text-accent">
-            View site
-          </Link>
+          <div className="flex items-center gap-4">
+            <div className="hidden items-center gap-2 sm:flex">
+              {userImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={userImage} alt="" className="size-8 rounded-full object-cover" />
+              ) : (
+                <span className="flex size-8 items-center justify-center rounded-full bg-sage text-xs font-semibold text-primary">
+                  {userName.charAt(0).toUpperCase()}
+                </span>
+              )}
+              <div className="leading-tight">
+                <p className="max-w-36 truncate text-sm font-medium text-primary">{userName}</p>
+                <p className="text-xs text-muted-foreground capitalize">
+                  {role === "admin" ? "Admin" : role === "operator" ? "Farmer group" : "Buyer"}
+                </p>
+              </div>
+            </div>
+            <Link href="/" className="text-xs font-medium tracking-nav text-primary uppercase hover:text-accent">
+              View site
+            </Link>
+          </div>
         </header>
 
         {open ? (

@@ -12,7 +12,11 @@ export default async function DashboardLayout({
   const role = session.user.role ?? "user";
 
   return (
-    <DashboardShell role={role} userName={session.user.name ?? session.user.email}>
+    <DashboardShell
+      role={role}
+      userName={session.user.name ?? session.user.email}
+      userImage={session.user.image ?? undefined}
+    >
       {children}
     </DashboardShell>
   );

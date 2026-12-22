@@ -95,16 +95,31 @@ export function Navbar() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="gap-2 rounded-sm">
-                  <span className="flex size-6 items-center justify-center rounded-sm bg-sage text-xs font-semibold text-primary">
-                    {(user.name ?? "K").charAt(0).toUpperCase()}
-                  </span>
+                  {user.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={user.image}
+                      alt=""
+                      className="size-6 rounded-full object-cover"
+                    />
+                  ) : (
+                    <span className="flex size-6 items-center justify-center rounded-sm bg-sage text-xs font-semibold text-primary">
+                      {(user.name ?? "K").charAt(0).toUpperCase()}
+                    </span>
+                  )}
                   <span className="max-w-24 truncate">{user.name ?? "Account"}</span>
                   <ChevronDown className="size-3" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56 rounded-sm">
-                <DropdownMenuLabel className="truncate">
-                  {user.email}
+                <DropdownMenuLabel>
+                  <span className="block truncate">{user.name ?? "Account"}</span>
+                  <span className="mt-1 inline-block bg-sage px-2 py-0.5 text-xs font-semibold text-primary capitalize">
+                    {role ?? "user"}
+                  </span>
+                  <span className="mt-1 block truncate text-xs font-normal text-muted-foreground">
+                    {user.email}
+                  </span>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => router.push(dashboardHref)}>
