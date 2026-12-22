@@ -42,20 +42,35 @@ export function AssistantChat() {
     setInput("");
     setLoading(true);
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 60_000);
+    const askOnce = async (timeoutMs: number) => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await apiFetch<AssistantResponse>("/api/assistant", {
+          method: "POST",
+          signal: controller.signal,
+          body: JSON.stringify({
+            message: question,
+            ...(interactionId
+              ? { previousInteractionId: interactionId }
+              : {}),
+          }),
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
+    };
 
     try {
-      const res = await apiFetch<AssistantResponse>("/api/assistant", {
-        method: "POST",
-        signal: controller.signal,
-        body: JSON.stringify({
-          message: question,
-          ...(interactionId
-            ? { previousInteractionId: interactionId }
-            : {}),
-        }),
-      });
+      let res: AssistantResponse;
+      try {
+        res = await askOnce(25_000);
+      } catch (err) {
+        // First attempt may hit a cold-starting server; retry once warm.
+        const message = err instanceof Error ? err.message : "";
+        if (message.includes("not configured")) throw err;
+        res = await askOnce(60_000);
+      }
 
       setMessages((prev) => [
         ...prev,
@@ -65,13 +80,12 @@ export function AssistantChat() {
     } catch (err) {
       setError(
         err instanceof Error && err.name === "AbortError"
-          ? "The assistant took too long to reply (the server may have been asleep). Please try again."
+          ? "The assistant took too long to reply. Please try again in a moment."
           : err instanceof Error
             ? err.message
             : "The assistant is unavailable right now. Please try again.",
       );
     } finally {
-      clearTimeout(timeout);
       setLoading(false);
     }
   };
