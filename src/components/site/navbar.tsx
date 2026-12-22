@@ -14,6 +14,7 @@ import {
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/site/logo";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -61,10 +62,7 @@ export function Navbar() {
           className="flex items-center gap-2"
           onClick={() => setMobileOpen(false)}
         >
-          <span className="font-heading text-xl font-semibold tracking-logo text-primary">
-            KrishiHaat
-          </span>
-          <span className="size-2 bg-accent" aria-hidden="true" />
+          <Logo />
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex">

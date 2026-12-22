@@ -18,6 +18,7 @@ import {
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/site/logo";
 import { authClient } from "@/lib/auth-client";
 import type { AppRole } from "@/lib/session";
 
@@ -108,8 +109,11 @@ export function DashboardShell({
     <div className="min-h-screen bg-background lg:grid lg:grid-cols-5">
       <aside className="hidden bg-primary text-white lg:flex lg:flex-col">
         <div className="border-b border-white/15 px-7 py-6">
-          <Link href="/" className="font-heading text-2xl tracking-logo text-white">
-            KrishiHaat<span className="ml-2 inline-block size-2 bg-accent align-middle" />
+          <Link href="/">
+            <Logo
+              textClassName="text-2xl text-white"
+              markClassName="size-10 ring-1 ring-sage/50"
+            />
           </Link>
           <div className="mt-4 flex items-center gap-3">
             {userImage ? (

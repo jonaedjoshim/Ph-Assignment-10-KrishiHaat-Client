@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { Logo } from "@/components/site/logo";
+
 const explore = [
   { label: "Harvests", href: "/batches" },
   { label: "About", href: "/about" },
@@ -52,9 +54,10 @@ export function Footer() {
       <div className="mx-auto max-w-350 px-6 py-16 lg:px-12 lg:py-20">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
-            <p className="font-heading text-3xl font-semibold tracking-logo">
-              KrishiHaat
-            </p>
+            <Logo
+              textClassName="text-3xl text-white"
+              markClassName="size-11 ring-1 ring-sage/50"
+            />
             <p className="mt-4 max-w-sm text-sm leading-7 text-white/70">
               A harvest pre-order platform connecting Bangladeshi farmer groups
               with homes that want to know exactly where their food grew.
