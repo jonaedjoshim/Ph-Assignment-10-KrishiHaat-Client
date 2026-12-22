@@ -233,7 +233,7 @@ export default async function Home() {
       {/* In-season editorial spread — varied proportions, no card grid */}
       <section id="harvests" className="bg-primary text-white">
         <div className="mx-auto max-w-350 px-6 py-20 lg:px-12 lg:py-28">
-          <div className="grid gap-12 lg:grid-cols-12 lg:items-end">
+          <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-5">
               <p className="text-label font-semibold tracking-label text-sage uppercase">
                 In season now
@@ -248,7 +248,7 @@ export default async function Home() {
             </div>
 
             <div className="lg:col-span-7">
-              <div className="grid gap-4 sm:grid-cols-spread sm:items-end">
+              <div className="flex flex-col gap-4">
                 <div
                   className="h-65 bg-cover bg-center sm:h-95"
                   style={{ backgroundImage: `url('${marketImage}')` }}
