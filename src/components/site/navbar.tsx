@@ -92,7 +92,7 @@ export function Navbar() {
           ) : user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-2 rounded-sm">
+                <Button variant="ghost" size="sm" className="gap-2 rounded-sm">
                   {user.image ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
