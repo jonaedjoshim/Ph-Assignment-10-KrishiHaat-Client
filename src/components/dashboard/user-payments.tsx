@@ -91,10 +91,15 @@ export function UserPayments() {
                 <p className="font-medium text-primary">
                   {payment.cropName ?? order?.cropName ?? order?.batchTitle ?? "Harvest pre-order"}
                 </p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  ৳{payment.amount} {payment.currency}
-                  {payment.cardType ? ` · ${payment.cardType}` : ""}
-                  {order?.quantityKg ? ` · ${order.quantityKg} kg` : ""}
+                <p className="mt-2 font-heading text-2xl leading-none text-primary">
+                  ৳{payment.amount}{" "}
+                  <span className="text-xs tracking-meta text-muted-foreground uppercase">
+                    {payment.currency}
+                  </span>
+                </p>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {payment.cardType ? `${payment.cardType} · ` : ""}
+                  {order?.quantityKg ? `${order.quantityKg} kg` : ""}
                 </p>
                 <p className="mt-1 text-xs tracking-meta text-muted-foreground uppercase">
                   {formatDate(payment.createdAt)} · {payment.tranId}
@@ -106,7 +111,9 @@ export function UserPayments() {
                     ? "border-primary bg-sage text-primary"
                     : payment.status === "failed" || payment.status === "cancelled"
                       ? "border-destructive text-destructive"
-                      : "border-border text-muted-foreground"
+                      : payment.status === "refund_pending" || payment.status === "refunded"
+                        ? "border-accent bg-accent/10 text-primary"
+                        : "border-border text-muted-foreground"
                 }`}
               >
                 {statusLabel[payment.status] ?? payment.status}

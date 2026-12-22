@@ -169,12 +169,20 @@ export function OrdersList() {
               key={order._id}
               className={
                 order._id === highlightId
-                  ? "bg-accent/10 px-6 py-5 ring-1 ring-accent ring-inset"
-                  : "px-6 py-5"
+                  ? "flex gap-4 bg-accent/10 px-6 py-5 ring-1 ring-accent ring-inset"
+                  : "flex gap-4 px-6 py-5"
               }
             >
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
+              {order.image ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={order.image}
+                  alt={title}
+                  className="hidden size-20 shrink-0 object-cover sm:block"
+                />
+              ) : null}
+              <div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-4">
+                <div className="min-w-0">
                   <p className="font-medium text-primary">{title}</p>
                   <p className="mt-1 text-sm text-muted-foreground">
                     {order.farmName ? `${order.farmName} · ` : ""}
