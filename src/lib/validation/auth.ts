@@ -6,7 +6,9 @@ export const registerSchema = z
     email: z.email("Enter a valid email address."),
     password: z
       .string()
-      .min(8, "Use at least 8 characters.")
+      .min(6, "Use at least 6 characters.")
+      .regex(/[A-Z]/, "Include at least one uppercase letter.")
+      .regex(/[a-z]/, "Include at least one lowercase letter.")
       .max(128, "Keep the password under 128 characters."),
     confirmPassword: z.string().min(1, "Confirm your password."),
     role: z.enum(["user", "operator"]),
