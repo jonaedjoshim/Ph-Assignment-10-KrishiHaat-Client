@@ -2,6 +2,14 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "About KrishiHaat",
+  description:
+    "KrishiHaat connects verified Bangladeshi farmer groups with city buyers before picking — fair prices for farmers, traceable produce for homes.",
+};
+
 const fieldImage =
   "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=85";
 const marketImage =

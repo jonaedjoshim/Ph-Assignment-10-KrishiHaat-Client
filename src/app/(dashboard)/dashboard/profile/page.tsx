@@ -2,6 +2,14 @@ import { requireSession } from "@/lib/session";
 
 import { ProfileForm } from "@/components/dashboard/profile-form";
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "My Profile",
+  description: "Update your KrishiHaat profile details.",
+  robots: { index: false, follow: false },
+};
+
 export const instant = false;
 
 export default async function ProfilePage() {

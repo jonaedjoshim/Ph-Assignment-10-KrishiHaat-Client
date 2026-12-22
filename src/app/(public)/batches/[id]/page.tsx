@@ -7,6 +7,32 @@ import { getServerSession } from "@/lib/session";
 
 import { PreorderForm } from "@/components/site/preorder-form";
 
+import type { Metadata } from "next";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const batch = await getBatch(id).catch(() => null);
+  if (!batch) {
+    return { title: "Harvest Batch" };
+  }
+  const cropLabel = batch.cropName ?? batch.title ?? "Harvest";
+  return {
+    title: `${batch.title ?? cropLabel} · ${batch.district}`,
+    description:
+      batch.description ??
+      `Pre-order ${cropLabel} from ${batch.farmName ?? batch.operatorName ?? "a verified farmer group"} in ${batch.district} — ৳${batch.pricePerKg}/kg, harvest ${batch.harvestDate.slice(0, 10)}.`,
+    openGraph: {
+      title: `${batch.title ?? cropLabel} — ${batch.district}`,
+      description: batch.description ?? `Pre-order from verified farmer groups on KrishiHaat.`,
+      images: batch.image ? [{ url: batch.image }] : undefined,
+    },
+  };
+}
+
 type CropRef = {
   _id: string;
   name: string;

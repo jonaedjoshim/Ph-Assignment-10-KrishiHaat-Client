@@ -5,6 +5,14 @@ import { requireSession } from "@/lib/session";
 
 import { AssistantChat } from "@/components/dashboard/assistant-chat";
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "AI Assistant",
+  description: "Ask the KrishiHaat assistant about harvests, batches, orders and payments.",
+  robots: { index: false, follow: false },
+};
+
 // This page reads the session (DB-backed) from the verified request.
 // Opt this segment out of instant-navigation validation (like the
 // dashboard layout already does) and stream the gated chat behind a

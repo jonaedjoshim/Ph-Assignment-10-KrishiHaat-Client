@@ -4,6 +4,14 @@ import { requireSession, roleHome } from "@/lib/session";
 
 import { UserOverview } from "@/components/dashboard/user-overview";
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "My Dashboard",
+  description: "Your KrishiHaat buyer overview — orders, kilograms purchased and total spent.",
+  robots: { index: false, follow: false },
+};
+
 export const instant = false;
 
 export default async function UserDashboardPage() {

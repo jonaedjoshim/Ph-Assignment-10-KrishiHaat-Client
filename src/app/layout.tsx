@@ -23,9 +23,22 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "KrishiHaat | Farm-to-Home Harvest Pre-Order",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL ?? "https://krishihaat-mj.vercel.app",
+  ),
+  title: {
+    default: "KrishiHaat | Farm-to-Home Harvest Pre-Order",
+    template: "%s · KrishiHaat",
+  },
   description:
     "Pre-order upcoming harvests directly from verified farmer groups in Bangladesh.",
+  openGraph: {
+    title: "KrishiHaat | Farm-to-Home Harvest Pre-Order",
+    description:
+      "Reserve mangoes, lychees, rice, honey and hilsha straight from verified farmer groups before harvest.",
+    type: "website",
+    locale: "en_US",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

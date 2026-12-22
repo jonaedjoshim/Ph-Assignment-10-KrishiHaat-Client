@@ -4,6 +4,14 @@ import { requireSession, roleHome } from "@/lib/session";
 
 import { AdminOverview } from "@/components/dashboard/admin-overview";
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Admin Dashboard",
+  description: "Platform analytics — users, operators, batches and valid revenue by crop category.",
+  robots: { index: false, follow: false },
+};
+
 export const instant = false;
 
 export default async function AdminDashboardPage() {

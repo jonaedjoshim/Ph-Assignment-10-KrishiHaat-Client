@@ -4,6 +4,13 @@ import { safeInternalPath } from "@/lib/validation/auth";
 
 import { LoginForm } from "./login-form";
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Log in",
+  description: "Log in to KrishiHaat to pre-order harvests, manage batches or administer the platform.",
+};
+
 type LoginSearchParams = {
   callback?: string | string[];
   callbackURL?: string | string[];

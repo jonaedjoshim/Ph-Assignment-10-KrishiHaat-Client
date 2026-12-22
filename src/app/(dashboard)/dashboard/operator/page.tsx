@@ -6,6 +6,14 @@ import { requireSession, roleHome } from "@/lib/session";
 
 import { OperatorOverview } from "@/components/dashboard/operator-overview";
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Farmer Dashboard",
+  description: "Farmer group overview — batches, kilograms sold and revenue from pre-orders.",
+  robots: { index: false, follow: false },
+};
+
 export const instant = false;
 
 export default async function OperatorDashboardPage() {

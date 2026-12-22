@@ -7,6 +7,14 @@ import { MotionReveal } from "@/components/site/motion-reveal";
 import { districts } from "@/lib/districts";
 import { getServerSession, roleHome } from "@/lib/session";
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: { absolute: "KrishiHaat — Pre-order the Harvest from the Farm" },
+  description:
+    "Reserve mangoes, lychees, rice, honey and hilsha straight from verified Bangladeshi farmer groups before harvest. Fair price per kg, paid securely with SSLCommerz.",
+};
+
 const fieldImage =
   "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=85";
 const harvestImage =

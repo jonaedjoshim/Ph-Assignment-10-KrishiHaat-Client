@@ -7,6 +7,14 @@ import { BatchFilters } from "@/components/site/batch-filters";
 import { BatchCard, type BatchCardData } from "@/components/site/batch-card";
 import { MotionReveal } from "@/components/site/motion-reveal";
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Harvest Batches",
+  description:
+    "Browse open harvest batches by crop, category and district. Search, filter, sort and pre-order kilograms directly from farmer groups.",
+};
+
 type BatchItem = BatchCardData & { code: string };
 
 type BatchResponse = {
