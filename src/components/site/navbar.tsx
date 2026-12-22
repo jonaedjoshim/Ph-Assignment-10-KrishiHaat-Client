@@ -107,7 +107,7 @@ export function Navbar() {
                       {(user.name ?? "K").charAt(0).toUpperCase()}
                     </span>
                   )}
-                  <span className="max-w-24 truncate">{user.name ?? "Account"}</span>
+                  <span className="max-w-44 truncate">{user.name ?? "Account"}</span>
                   <ChevronDown className="size-3" />
                 </Button>
               </DropdownMenuTrigger>

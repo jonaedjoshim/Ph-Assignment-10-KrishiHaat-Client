@@ -135,7 +135,7 @@ export function UsersManager() {
                 </div>
                 <p className="mt-1 text-sm text-muted-foreground">{user.email}</p>
                 <p className="mt-1 text-xs tracking-meta text-muted-foreground uppercase">
-                  {[user.farmName, user.district, user.phone].filter(Boolean).join(" · ") || user._id}
+                  {[user.farmName, user.district, user.phone].filter(Boolean).join(" · ") || "No farm, district or phone added yet"}
                 </p>
               </div>
               {user.role === "operator" ? (

@@ -29,6 +29,16 @@ async function getLatestBatches(): Promise<BatchCardData[]> {
 
 export default async function Home() {
   const latestBatches = await getLatestBatches();
+  const featuredBatch =
+    latestBatches.find((batch) =>
+      (batch.title ?? "").toLowerCase().includes("himsagar"),
+    ) ?? latestBatches[0];
+  const featuredHarvestDate = featuredBatch
+    ? new Intl.DateTimeFormat("en-GB", {
+        day: "numeric",
+        month: "long",
+      }).format(new Date(featuredBatch.harvestDate))
+    : null;
   return (
     <main className="min-h-screen bg-background text-foreground">
       {/* Editorial hero: split, asymmetric, image overlapping a sage block */}
@@ -73,7 +83,7 @@ export default async function Home() {
               role="img"
               aria-label="Green harvest field in natural sunlight"
             />
-            <div className="-mt-10 ml-6 border-l-4 border-accent bg-sage px-6 py-5 sm:-mt-14 sm:ml-10 sm:px-8 sm:py-6">
+            <div className="-mt-6 ml-6 border-l-4 border-accent bg-sage px-6 py-5 sm:-mt-10 sm:ml-10 sm:px-8 sm:py-6">
               <p className="font-heading text-2xl leading-tight text-primary sm:text-3xl">
                 2,000 kg reserved
                 <br />
@@ -186,13 +196,18 @@ export default async function Home() {
                   aria-label="Fresh produce at a market"
                 />
                 <div className="bg-white p-6 text-primary sm:mb-0 sm:p-8">
-                  <p className="font-heading text-3xl leading-none">120</p>
+                  <p className="font-heading text-3xl leading-none">
+                    {featuredBatch ? featuredBatch.pricePerKg : "—"}
+                  </p>
                   <p className="mt-2 text-xs tracking-meta uppercase">
-                    BDT per kg · Himsagar
+                    BDT per kg · {featuredBatch?.cropName ?? "Season harvest"}
                   </p>
                   <div className="mt-7 h-px w-full bg-primary/20" />
                   <p className="mt-5 text-sm leading-6 text-primary/70">
-                    Harvest opens 10 June. Minimum order 5 kg.
+                    {featuredHarvestDate
+                      ? `Harvest opens ${featuredHarvestDate}. `
+                      : "Harvest dates open across districts. "}
+                    Minimum order {featuredBatch?.minOrderKg ?? 5} kg.
                   </p>
                 </div>
               </div>
