@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { MotionReveal } from "@/components/site/motion-reveal";
 import { apiFetch } from "@/lib/api";
 
 type CropRef = { name?: string; nameBn?: string };
@@ -154,7 +155,7 @@ export function OrdersList() {
         </div>
       </div>
       <div className="divide-y divide-border">
-        {orders.map((order) => {
+        {orders.map((order, index) => {
           const batch = typeof order.batchId === "string" ? null : order.batchId;
           const crop = batch && typeof batch.cropId === "object" ? batch.cropId : null;
           const title =
@@ -165,6 +166,7 @@ export function OrdersList() {
             batch?.code ||
             "Harvest batch";
           return (
+            <MotionReveal key={order._id} delay={Math.min(index, 8) * 0.04}>
             <div
               key={order._id}
               className={
@@ -222,6 +224,7 @@ export function OrdersList() {
                 </Link>
               ) : null}
             </div>
+            </MotionReveal>
           );
         })}
       </div>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { MotionReveal } from "@/components/site/motion-reveal";
 import { apiFetch } from "@/lib/api";
 
 type CropRef = { name?: string; nameBn?: string };
@@ -115,11 +116,12 @@ export function Transactions() {
         </div>
       ) : (
         <div className="divide-y divide-border">
-          {payments.map((payment) => {
+          {payments.map((payment, index) => {
             const order = typeof payment.orderId === "object" ? payment.orderId : null;
             const batch = order && typeof order.batchId === "object" ? order.batchId : null;
             const crop = batch && typeof batch.cropId === "object" ? batch.cropId : null;
             return (
+              <MotionReveal key={payment._id} delay={Math.min(index, 8) * 0.04}>
               <div key={payment._id} className="px-6 py-5">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
@@ -159,6 +161,7 @@ export function Transactions() {
                   </Link>
                 ) : null}
               </div>
+              </MotionReveal>
             );
           })}
         </div>

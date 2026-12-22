@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { MotionReveal } from "@/components/site/motion-reveal";
 import { apiFetch } from "@/lib/api";
 
 type PaymentOrder = {
@@ -80,12 +81,13 @@ export function UserPayments() {
         <p className="mt-1 text-sm text-muted-foreground">{payments.length} payments</p>
       </div>
       <div className="divide-y divide-border">
-        {payments.map((payment) => {
+        {payments.map((payment, index) => {
           const order =
             payment.orderId && typeof payment.orderId === "object"
               ? payment.orderId
               : null;
           return (
+            <MotionReveal key={payment._id} delay={Math.min(index, 8) * 0.04}>
             <div key={payment._id} className="flex flex-wrap items-start justify-between gap-4 px-6 py-5">
               <div>
                 <p className="font-medium text-primary">
@@ -119,6 +121,7 @@ export function UserPayments() {
                 {statusLabel[payment.status] ?? payment.status}
               </span>
             </div>
+            </MotionReveal>
           );
         })}
       </div>
