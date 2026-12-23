@@ -82,7 +82,7 @@ export function Transactions() {
 
   if (error) {
     return (
-      <div className="border-l-4 border-destructive bg-white px-6 py-8">
+      <div className="border-l-4 border-destructive bg-card px-6 py-8">
         <p className="font-medium text-primary">Payments could not be loaded.</p>
         <p className="mt-2 text-sm text-muted-foreground">{error}</p>
       </div>
@@ -90,7 +90,7 @@ export function Transactions() {
   }
 
   return (
-    <div className="border border-border bg-white">
+    <div className="border border-border bg-card">
       <div className="border-b border-border px-6 py-5">
         <p className="font-heading text-2xl text-primary">Transactions</p>
         <p className="mt-1 text-sm text-muted-foreground">

@@ -173,7 +173,7 @@ export function CropsManager() {
   return (
     <div className="grid gap-10 xl:grid-cols-12">
       <section className="xl:col-span-4">
-        <div className="border border-border bg-white p-6 sm:p-8">
+        <div className="border border-border bg-card p-6 sm:p-8">
           <p className="text-label font-semibold tracking-label text-primary uppercase">
             {editingId ? "Edit crop" : "Add crop"}
           </p>
@@ -257,7 +257,7 @@ export function CropsManager() {
       </section>
 
       <section className="xl:col-span-8">
-        <div className="border border-border bg-white">
+        <div className="border border-border bg-card">
           <div className="border-b border-border px-6 py-5">
             <p className="font-heading text-2xl text-primary">Crop catalog</p>
             <p className="mt-1 text-sm text-muted-foreground">

@@ -46,7 +46,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="border-y border-border bg-white">
+      <section className="border-y border-border bg-card">
         <div className="mx-auto grid max-w-350 gap-10 px-6 py-14 sm:grid-cols-3 lg:px-12">
           {[
             ["For farmers", "Open a batch, set a fair price, and harvest with confirmed demand."],

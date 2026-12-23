@@ -20,7 +20,7 @@ export default async function AddBatchPage() {
         <h1 className="mt-4 font-heading text-4xl tracking-heading text-primary sm:text-5xl">
           Almost there.
         </h1>
-        <div className="mt-8 border-l-4 border-accent bg-white px-6 py-5">
+        <div className="mt-8 border-l-4 border-accent bg-card px-6 py-5">
           <p className="font-medium text-primary">
             Your account is waiting for admin verification. You can create
             batches after you are verified.

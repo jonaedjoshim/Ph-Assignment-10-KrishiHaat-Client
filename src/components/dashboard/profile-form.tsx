@@ -70,7 +70,7 @@ export function ProfileForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-xl space-y-5 border border-border bg-white p-6 sm:p-8">
+    <form onSubmit={handleSubmit} className="max-w-xl space-y-5 border border-border bg-card p-6 sm:p-8">
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>

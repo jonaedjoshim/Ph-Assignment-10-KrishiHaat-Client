@@ -52,14 +52,14 @@ export function AdminOverview() {
     <div>
       <div className="grid gap-px border border-border bg-border sm:grid-cols-2 xl:grid-cols-4">
         {cards.map(([label, value]) => (
-          <div key={label} className="bg-white p-8">
+          <div key={label} className="bg-card p-8">
             <p className="text-xs tracking-meta text-muted-foreground uppercase">{label}</p>
             <p className="mt-3 font-heading text-4xl text-primary">{value}</p>
           </div>
         ))}
       </div>
 
-      <div className="mt-10 border border-border bg-white p-6 sm:p-8">
+      <div className="mt-10 border border-border bg-card p-6 sm:p-8">
         <p className="font-heading text-2xl text-primary">Valid revenue by crop category</p>
         {stats.revenueByCategory.length === 0 ? (
           <p className="mt-4 text-sm text-muted-foreground">

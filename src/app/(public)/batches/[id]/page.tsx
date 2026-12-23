@@ -128,7 +128,7 @@ async function BatchDetail({
           <ArrowLeft className="size-4" />
           Back to harvests
         </Link>
-        <div className="mt-10 border-l-4 border-destructive bg-white px-6 py-8">
+        <div className="mt-10 border-l-4 border-destructive bg-card px-6 py-8">
           <p className="font-heading text-2xl text-primary">
             This harvest could not be loaded.
           </p>
@@ -263,7 +263,7 @@ async function BatchDetail({
               </div>
             </dl>
 
-            <div className="mt-8 border-l-4 border-accent bg-white px-6 py-5">
+            <div className="mt-8 border-l-4 border-accent bg-card px-6 py-5">
               <p className="text-xs tracking-meta text-muted-foreground uppercase">From the farm</p>
               <p className="mt-2 font-heading text-xl text-primary">
                 {batch.farmName ?? batch.operatorName ?? "Verified farmer group"}

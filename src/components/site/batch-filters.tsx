@@ -79,7 +79,7 @@ export function BatchFilters({ search, district, category, sort, order }: Props)
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Crop, code, area, farmer group"
-          className="h-11 rounded-sm bg-white"
+          className="h-11 rounded-sm bg-card"
           maxLength={80}
         />
       </div>
@@ -89,7 +89,7 @@ export function BatchFilters({ search, district, category, sort, order }: Props)
           id="batch-category"
           value={cat}
           onChange={(e) => setCat(e.target.value)}
-          className="h-11 w-full rounded-sm border border-input bg-white px-3 text-sm text-foreground"
+          className="h-11 w-full rounded-sm border border-input bg-card px-3 text-sm text-foreground"
         >
           <option value="">All categories</option>
           {categories.map((c) => (
@@ -105,7 +105,7 @@ export function BatchFilters({ search, district, category, sort, order }: Props)
           id="batch-district"
           value={area}
           onChange={(e) => setArea(e.target.value)}
-          className="h-11 w-full rounded-sm border border-input bg-white px-3 text-sm text-foreground"
+          className="h-11 w-full rounded-sm border border-input bg-card px-3 text-sm text-foreground"
         >
           <option value="">All districts</option>
           {districts.map((d) => (
@@ -121,7 +121,7 @@ export function BatchFilters({ search, district, category, sort, order }: Props)
           id="batch-sort"
           value={sortValue}
           onChange={(e) => setSortValue(e.target.value)}
-          className="h-11 w-full rounded-sm border border-input bg-white px-3 text-sm text-foreground"
+          className="h-11 w-full rounded-sm border border-input bg-card px-3 text-sm text-foreground"
         >
           {sortOptions.map((option) => (
             <option key={option.value} value={option.value}>

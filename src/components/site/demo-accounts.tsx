@@ -106,8 +106,8 @@ export function DemoAccounts({ variant = "light" }: { variant?: "light" | "dark"
               onClick={() => void loginAs(account)}
               className={
                 dark
-                  ? "block w-full border border-white/20 bg-white/5 px-4 py-3 text-left transition-colors hover:bg-white/10 disabled:opacity-60"
-                  : "block w-full border border-border bg-white px-4 py-3 text-left transition-colors hover:bg-sage/40 disabled:opacity-60"
+                  ? "block w-full border border-white/20 bg-card/5 px-4 py-3 text-left transition-colors hover:bg-muted/10 disabled:opacity-60"
+                  : "block w-full border border-border bg-card px-4 py-3 text-left transition-colors hover:bg-sage/40 disabled:opacity-60"
               }
             >
               <span className="flex items-baseline justify-between gap-3">

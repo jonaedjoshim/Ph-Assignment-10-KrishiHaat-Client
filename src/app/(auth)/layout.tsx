@@ -6,7 +6,7 @@ import { PageTransition } from "@/components/site/page-transition";
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
-      <section className="hidden flex-col justify-between bg-primary px-12 py-16 text-white lg:flex">
+      <section className="hidden flex-col justify-between bg-forest px-12 py-16 text-white lg:flex">
         <div>
           <p className="text-label font-semibold tracking-label text-sage uppercase">
             KrishiHaat · Bangladesh

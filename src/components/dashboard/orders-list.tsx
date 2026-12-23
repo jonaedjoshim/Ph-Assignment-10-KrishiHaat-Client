@@ -46,7 +46,7 @@ const statusClasses: Record<Order["status"], string> = {
   pending: "border-border text-muted-foreground",
   confirmed: "border-primary bg-sage text-primary",
   dispatched: "border-accent bg-accent/10 text-primary",
-  delivered: "border-primary bg-primary text-white",
+  delivered: "border-primary bg-forest text-white",
   failed: "border-destructive text-destructive",
   cancelled: "border-border bg-background text-muted-foreground line-through",
 };
@@ -100,7 +100,7 @@ export function OrdersList() {
 
   if (error) {
     return (
-      <div className="border-l-4 border-destructive bg-white px-6 py-8">
+      <div className="border-l-4 border-destructive bg-card px-6 py-8">
         <p className="font-medium text-primary">Orders could not be loaded.</p>
         <p className="mt-2 text-sm text-muted-foreground">{error}</p>
         <Button
@@ -118,7 +118,7 @@ export function OrdersList() {
 
   if (orders.length === 0) {
     return (
-      <div className="border-l-4 border-accent bg-white px-6 py-8">
+      <div className="border-l-4 border-accent bg-card px-6 py-8">
         <p className="font-heading text-xl text-primary">No orders yet.</p>
         <p className="mt-2 text-sm text-muted-foreground">
           Browse open harvests and place your first pre-order.
@@ -131,7 +131,7 @@ export function OrdersList() {
   }
 
   return (
-    <div className="border border-border bg-white">
+    <div className="border border-border bg-card">
       <div className="border-b border-border px-6 py-5">
         <p className="font-heading text-2xl text-primary">Order history</p>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -145,7 +145,7 @@ export function OrdersList() {
               onClick={() => setStatusFilter(filter.value)}
               className={`border px-3 py-1.5 text-xs font-medium ${
                 statusFilter === filter.value
-                  ? "border-primary bg-primary text-white"
+                  ? "border-primary bg-forest text-white"
                   : "border-border text-muted-foreground hover:text-primary"
               }`}
             >

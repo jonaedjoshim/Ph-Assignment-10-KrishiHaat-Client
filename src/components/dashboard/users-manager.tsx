@@ -29,7 +29,7 @@ type UsersResponse = {
 const roleBadgeClass: Record<AppUser["role"], string> = {
   user: "bg-sage text-primary",
   operator: "bg-accent/10 text-primary",
-  admin: "bg-primary text-white",
+  admin: "bg-forest text-white",
 };
 
 const formatDate = (value: string) =>
@@ -109,7 +109,7 @@ export function UsersManager() {
   }
 
   return (
-    <div className="border border-border bg-white">
+    <div className="border border-border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-6 py-5">
         <div>
           <p className="font-heading text-2xl text-primary">Accounts</p>
@@ -168,7 +168,7 @@ export function UsersManager() {
                           className="size-10 shrink-0 rounded-full object-cover ring-2 ring-sage"
                         />
                       ) : (
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white ring-2 ring-sage">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-forest text-xs font-semibold text-white ring-2 ring-sage">
                           {user.name.charAt(0).toUpperCase()}
                         </span>
                       )}

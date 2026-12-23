@@ -8,7 +8,7 @@ export default function PublicLoading() {
       <Skeleton className="mt-6 h-4 w-96 max-w-full" />
       <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {[0, 1, 2, 3, 4, 5].map((item) => (
-          <div key={item} className="border border-border bg-white">
+          <div key={item} className="border border-border bg-card">
             <Skeleton className="h-48 w-full rounded-none" />
             <div className="space-y-3 p-5">
               <Skeleton className="h-3 w-28" />

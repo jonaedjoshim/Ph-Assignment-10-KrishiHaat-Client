@@ -50,7 +50,7 @@ const socials = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-primary text-white">
+    <footer className="border-t border-border bg-forest text-white">
       <div className="mx-auto max-w-350 px-6 py-16 lg:px-12 lg:py-20">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">

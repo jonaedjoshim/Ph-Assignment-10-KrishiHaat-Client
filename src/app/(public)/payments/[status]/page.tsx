@@ -50,7 +50,7 @@ async function PaymentResult({
 
   return (
     <main className="mx-auto max-w-350 px-6 py-16 lg:px-12 lg:py-24">
-      <div className={`max-w-2xl border-l-4 ${current.accent} bg-white px-8 py-10 sm:px-10`}>
+      <div className={`max-w-2xl border-l-4 ${current.accent} bg-card px-8 py-10 sm:px-10`}>
         <p className="text-label font-semibold tracking-label text-primary uppercase">
           {current.label}
         </p>

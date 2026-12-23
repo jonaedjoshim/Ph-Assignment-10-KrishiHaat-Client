@@ -162,7 +162,7 @@ export default function RegisterPage() {
                 className={`flex cursor-pointer items-center gap-3 border px-4 py-3 text-sm transition-colors ${
                   form.role === role
                     ? "border-primary bg-sage text-primary"
-                    : "border-border bg-white"
+                    : "border-border bg-card"
                 }`}
               >
                 <input

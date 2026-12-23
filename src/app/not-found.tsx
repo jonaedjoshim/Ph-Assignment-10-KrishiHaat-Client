@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 export default function NotFound() {
   return (
     <main className="flex min-h-screen items-center bg-background px-6 py-16">
-      <div className="mx-auto w-full max-w-350 border-l-4 border-accent bg-white px-8 py-12 sm:px-12">
+      <div className="mx-auto w-full max-w-350 border-l-4 border-accent bg-card px-8 py-12 sm:px-12">
         <p className="text-label font-semibold tracking-label text-primary uppercase">
           404 · Not found
         </p>

@@ -15,6 +15,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/site/logo";
+import { ThemeToggle } from "@/components/site/theme-toggle";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -92,6 +93,7 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
+          <ThemeToggle />
           {isPending ? (
             <span className="text-xs tracking-nav text-muted-foreground uppercase">
               Loading
@@ -108,7 +110,7 @@ export function Navbar() {
                       className="size-6 rounded-full object-cover"
                     />
                   ) : (
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white ring-2 ring-sage">
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-forest text-xs font-semibold text-white ring-2 ring-sage">
                       {(user.name ?? "K").charAt(0).toUpperCase()}
                     </span>
                   )}
@@ -156,16 +158,19 @@ export function Navbar() {
           )}
         </div>
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="rounded-sm md:hidden"
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          aria-expanded={mobileOpen}
-          onClick={() => setMobileOpen((open) => !open)}
-        >
-          {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-        </Button>
+        <div className="flex items-center gap-1 md:hidden">
+          <ThemeToggle />
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-sm"
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((open) => !open)}
+          >
+            {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+          </Button>
+        </div>
       </div>
 
       {mobileOpen && (

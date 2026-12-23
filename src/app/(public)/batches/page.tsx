@@ -92,7 +92,7 @@ function ListFallback() {
   return (
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
       {[0, 1, 2, 3, 4, 5].map((item) => (
-        <div key={item} className="animate-pulse border border-border bg-white">
+        <div key={item} className="animate-pulse border border-border bg-card">
           <div className="h-48 bg-muted" />
           <div className="space-y-3 p-5">
             <div className="h-3 w-28 bg-muted" />
@@ -131,7 +131,7 @@ async function BatchList({
     data = await batches;
   } catch {
     return (
-      <div className="border-l-4 border-destructive bg-white px-6 py-8">
+      <div className="border-l-4 border-destructive bg-card px-6 py-8">
         <p className="font-heading text-xl text-primary">
           Harvests could not be loaded.
         </p>
@@ -147,7 +147,7 @@ async function BatchList({
 
   if (items.length === 0) {
     return (
-      <div className="border-l-4 border-accent bg-white px-6 py-10">
+      <div className="border-l-4 border-accent bg-card px-6 py-10">
         <p className="font-heading text-2xl text-primary">
           {filtered ? "No harvests match this search." : "No open batches yet."}
         </p>

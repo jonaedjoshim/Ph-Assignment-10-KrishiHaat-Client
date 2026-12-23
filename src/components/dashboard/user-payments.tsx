@@ -65,7 +65,7 @@ export function UserPayments() {
   }
   if (payments.length === 0) {
     return (
-      <div className="border-l-4 border-accent bg-white px-6 py-8">
+      <div className="border-l-4 border-accent bg-card px-6 py-8">
         <p className="font-heading text-xl text-primary">No payments yet.</p>
         <p className="mt-2 text-sm text-muted-foreground">
           Payments appear here after you pay for a pre-order.
@@ -75,7 +75,7 @@ export function UserPayments() {
   }
 
   return (
-    <div className="border border-border bg-white">
+    <div className="border border-border bg-card">
       <div className="border-b border-border px-6 py-5">
         <p className="font-heading text-2xl text-primary">Payment history</p>
         <p className="mt-1 text-sm text-muted-foreground">{payments.length} payments</p>

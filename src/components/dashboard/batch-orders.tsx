@@ -100,7 +100,7 @@ export function BatchOrders({ initialBatchId }: { initialBatchId?: string } = {}
   const revenue = paidOrders.reduce((sum, order) => sum + order.totalAmount, 0);
 
   return (
-    <div className="border border-border bg-white">
+    <div className="border border-border bg-card">
       <div className="border-b border-border px-6 py-5">
         <p className="font-heading text-2xl text-primary">Batch orders</p>
         <p className="mt-1 text-sm text-muted-foreground">

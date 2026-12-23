@@ -91,7 +91,7 @@ export function AssistantChat() {
   };
 
   return (
-    <div className="border border-border bg-white">
+    <div className="border border-border bg-card">
       <div className="flex min-h-64 flex-col gap-3 p-5">
         {messages.length === 0 ? (
           <p className="text-sm leading-6 text-muted-foreground">
@@ -103,7 +103,7 @@ export function AssistantChat() {
               key={index}
               className={
                 message.role === "user"
-                  ? "ml-auto max-w-[85%] bg-primary px-4 py-3 text-sm leading-6 text-white"
+                  ? "ml-auto max-w-[85%] bg-forest px-4 py-3 text-sm leading-6 text-white"
                   : "mr-auto max-w-[85%] border border-border bg-background px-4 py-3 text-sm leading-6 text-foreground"
               }
             >
@@ -132,7 +132,7 @@ export function AssistantChat() {
             type="button"
             onClick={() => void ask(suggestion)}
             disabled={loading}
-            className="border border-border bg-background px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-white disabled:opacity-60"
+            className="border border-border bg-background px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-muted disabled:opacity-60"
           >
             {suggestion}
           </button>

@@ -19,6 +19,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/site/logo";
+import { ThemeToggle } from "@/components/site/theme-toggle";
 import { authClient } from "@/lib/auth-client";
 import type { AppRole } from "@/lib/session";
 
@@ -91,8 +92,8 @@ export function DashboardShell({
             onClick={() => setOpen(false)}
             className={`flex items-center gap-3 px-3 py-3 text-sm transition-colors ${
               active
-                ? "bg-white/12 text-white"
-                : "text-white/70 hover:bg-white/8 hover:text-white"
+                ? "bg-card/12 text-white"
+                : "text-white/70 hover:bg-muted/8 hover:text-white"
             }`}
           >
             <Icon className="size-4" />
@@ -104,7 +105,7 @@ export function DashboardShell({
         <button
           type="button"
           onClick={handleSignOut}
-          className="flex w-full items-center gap-3 px-3 py-3 text-sm text-white/70 transition-colors hover:bg-white/8 hover:text-white"
+          className="flex w-full items-center gap-3 px-3 py-3 text-sm text-white/70 transition-colors hover:bg-muted/8 hover:text-white"
         >
           <LogOut className="size-4" />
           Sign out
@@ -115,7 +116,7 @@ export function DashboardShell({
 
   return (
     <div className="min-h-screen bg-background lg:grid lg:grid-cols-5">
-      <aside className="hidden bg-primary text-white lg:flex lg:flex-col">
+      <aside className="hidden bg-forest text-white lg:flex lg:flex-col">
         <div className="border-b border-white/15 px-7 py-6">
           <Link href="/">
             <Logo
@@ -128,7 +129,7 @@ export function DashboardShell({
               // eslint-disable-next-line @next/next/no-img-element
               <img src={userImage} alt="" className="size-9 rounded-full object-cover ring-2 ring-sage" />
             ) : (
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-sm font-semibold text-white ring-2 ring-sage">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-card/15 text-sm font-semibold text-white ring-2 ring-sage">
                 {userName.charAt(0).toUpperCase()}
               </span>
             )}
@@ -160,12 +161,13 @@ export function DashboardShell({
             </p>
           </div>
           <div className="flex items-center gap-4">
+            <ThemeToggle />
             <div className="hidden items-center gap-2 sm:flex">
               {userImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={userImage} alt="" className="size-9 rounded-full object-cover ring-2 ring-sage" />
               ) : (
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white ring-2 ring-sage">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-forest text-sm font-semibold text-white ring-2 ring-sage">
                   {userName.charAt(0).toUpperCase()}
                 </span>
               )}
@@ -183,7 +185,7 @@ export function DashboardShell({
         </header>
 
         {open ? (
-          <div className="border-b border-border bg-primary text-white lg:hidden">{nav}</div>
+          <div className="border-b border-border bg-forest text-white lg:hidden">{nav}</div>
         ) : null}
 
         <main className="px-6 py-10 lg:px-10 lg:py-12">{children}</main>

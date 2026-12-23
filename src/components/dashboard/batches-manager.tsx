@@ -223,7 +223,7 @@ export function BatchesManager() {
   return (
     <div className="grid gap-10 xl:grid-cols-12">
       <section className="xl:col-span-5">
-        <div className="border border-border bg-white p-6 sm:p-8">
+        <div className="border border-border bg-card p-6 sm:p-8">
           <p className="text-label font-semibold tracking-label text-primary uppercase">
             {editingId ? "Edit batch" : "New batch"}
           </p>
@@ -318,7 +318,7 @@ export function BatchesManager() {
       </section>
 
       <section className="xl:col-span-7">
-        <div className="border border-border bg-white">
+        <div className="border border-border bg-card">
           <div className="border-b border-border px-6 py-5">
             <p className="font-heading text-2xl text-primary">My batches</p>
             <p className="mt-1 text-sm text-muted-foreground">

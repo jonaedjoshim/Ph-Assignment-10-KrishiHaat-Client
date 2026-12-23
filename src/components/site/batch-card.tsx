@@ -41,7 +41,7 @@ export function BatchCard({ batch }: { batch: BatchCardData }) {
   const soldOut = batch.availableKg <= 0;
 
   return (
-    <article className="flex h-full flex-col border border-border bg-white">
+    <article className="flex h-full flex-col border border-border bg-card">
       <div className="relative">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -51,7 +51,7 @@ export function BatchCard({ batch }: { batch: BatchCardData }) {
           className="h-48 w-full object-cover"
         />
         {soldOut ? (
-          <span className="absolute top-3 left-3 bg-primary px-2 py-1 text-xs font-semibold tracking-wide text-white uppercase">
+          <span className="absolute top-3 left-3 bg-forest px-2 py-1 text-xs font-semibold tracking-wide text-white uppercase">
             Sold Out
           </span>
         ) : null}

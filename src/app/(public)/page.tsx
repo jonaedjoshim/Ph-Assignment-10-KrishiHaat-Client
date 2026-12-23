@@ -103,7 +103,7 @@ export default async function Home() {
             <form
               action="/batches"
               method="GET"
-              className="mt-8 flex max-w-xl items-stretch gap-2 border border-border bg-white p-2"
+              className="mt-8 flex max-w-xl items-stretch gap-2 border border-border bg-card p-2"
             >
               <label htmlFor="home-search" className="sr-only">
                 Search harvests
@@ -158,7 +158,7 @@ export default async function Home() {
       </section>
 
       {/* Trust strip — not cards */}
-      <section className="border-y border-border bg-white">
+      <section className="border-y border-border bg-card">
         <div className="mx-auto grid max-w-350 gap-px px-6 sm:grid-cols-3 lg:px-12">
           {[
             ["01", "Direct from the grower"],
@@ -232,7 +232,7 @@ export default async function Home() {
       </section>
 
       {/* In-season editorial spread — varied proportions, no card grid */}
-      <section id="harvests" className="bg-primary text-white">
+      <section id="harvests" className="bg-forest text-white">
         <div className="mx-auto max-w-350 px-6 py-20 lg:px-12 lg:py-28">
           <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-5">
@@ -257,7 +257,7 @@ export default async function Home() {
                   loading="lazy"
                   className="h-65 w-full object-cover sm:h-95"
                 />
-                <div className="bg-white p-6 text-primary sm:mb-0 sm:p-8">
+                <div className="bg-card p-6 text-primary sm:mb-0 sm:p-8">
                   <p className="font-heading text-3xl leading-none">
                     {featuredBatch ? featuredBatch.pricePerKg : "—"}
                   </p>
@@ -306,7 +306,7 @@ export default async function Home() {
             ))}
           </div>
         ) : (
-          <div className="mt-10 border-l-4 border-accent bg-white px-6 py-8">
+          <div className="mt-10 border-l-4 border-accent bg-card px-6 py-8">
             <p className="font-heading text-xl text-primary">No open batches right now.</p>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               New harvests appear here as soon as farmer groups open them.

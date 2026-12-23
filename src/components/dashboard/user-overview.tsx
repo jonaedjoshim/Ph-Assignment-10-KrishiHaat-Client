@@ -60,7 +60,7 @@ export function UserOverview() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-4 border border-border bg-white p-6">
+      <div className="flex flex-wrap items-center gap-4 border border-border bg-card p-6">
         {user?.image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -69,7 +69,7 @@ export function UserOverview() {
             className="size-14 shrink-0 rounded-full object-cover ring-2 ring-sage"
           />
         ) : (
-          <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-semibold text-white ring-2 ring-sage">
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-forest text-lg font-semibold text-white ring-2 ring-sage">
             {(user?.name ?? "K").charAt(0).toUpperCase()}
           </span>
         )}
@@ -103,7 +103,7 @@ export function UserOverview() {
 
       <div className="mt-6 grid gap-px border border-border bg-border sm:grid-cols-2 xl:grid-cols-4">
         {cards.map(([label, value]) => (
-          <div key={label} className="bg-white p-8">
+          <div key={label} className="bg-card p-8">
             <p className="text-xs tracking-meta text-muted-foreground uppercase">{label}</p>
             <p className="mt-3 font-heading text-4xl text-primary">{value}</p>
           </div>

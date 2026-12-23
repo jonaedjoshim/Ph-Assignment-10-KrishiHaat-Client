@@ -40,7 +40,7 @@ export function OperatorOverview() {
   return (
     <div className="grid gap-px border border-border bg-border sm:grid-cols-2 xl:grid-cols-4">
       {cards.map(([label, value]) => (
-        <div key={label} className="bg-white p-8">
+        <div key={label} className="bg-card p-8">
           <p className="text-xs tracking-meta text-muted-foreground uppercase">{label}</p>
           <p className="mt-3 font-heading text-4xl text-primary">{value}</p>
         </div>
