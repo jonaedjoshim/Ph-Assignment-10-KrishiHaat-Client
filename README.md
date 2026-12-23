@@ -7,7 +7,7 @@ kilograms they want and pay online with SSLCommerz. Farmers get paid before
 harvest and know real demand; buyers get fresh, traceable produce at a fair
 price — no middlemen.
 
-- **Live site (target production domain):** https://krishihaat.vercel.app
+- **Live site (production domain):** https://krishihaat-mj.vercel.app
   (deploy this repo on Vercel; add the production domain to
   `BETTER_AUTH_TRUSTED_ORIGINS` and `NEXT_PUBLIC_APP_URL`)
 - **Server repo:** Ph-Assignment-10-KrishiHaat-Server (Express API, runs on Render)
