@@ -1,19 +1,9 @@
+"use client";
+
 import Link from "next/link";
 
 import { Logo } from "@/components/site/logo";
-
-const explore = [
-  { label: "Harvests", href: "/batches" },
-  { label: "About", href: "/about" },
-  { label: "How it works", href: "/#how-it-works" },
-];
-
-const categories = [
-  { label: "Fruit", href: "/batches?category=Fruit" },
-  { label: "Rice & Grain", href: "/batches?category=Rice+%26+Grain" },
-  { label: "Honey & Dairy", href: "/batches?category=Honey+%26+Dairy" },
-  { label: "Fish", href: "/batches?category=Fish" },
-];
+import { useLanguage } from "@/lib/i18n";
 
 const xIcon = (
   <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden="true">
@@ -49,6 +39,19 @@ const socials = [
 ];
 
 export function Footer() {
+  const { copy: t } = useLanguage();
+  const explore = [
+    { label: t.footerHarvests, href: "/batches" },
+    { label: t.footerAbout, href: "/about" },
+    { label: t.footerHowItWorks, href: "/#how-it-works" },
+  ];
+  const categories = [
+    { label: t.footerFruit, href: "/batches?category=Fruit" },
+    { label: t.footerRiceGrain, href: "/batches?category=Rice+%26+Grain" },
+    { label: t.footerHoneyDairy, href: "/batches?category=Honey+%26+Dairy" },
+    { label: t.footerFish, href: "/batches?category=Fish" },
+  ];
+
   return (
     <footer className="border-t border-border bg-forest text-white">
       <div className="mx-auto max-w-350 px-6 py-16 lg:px-12 lg:py-20">
@@ -59,8 +62,7 @@ export function Footer() {
               markClassName="size-11 ring-1 ring-sage/50"
             />
             <p className="mt-4 max-w-sm text-sm leading-7 text-white/70">
-              A harvest pre-order platform connecting Bangladeshi farmer groups
-              with homes that want to know exactly where their food grew.
+              {t.footerTagline}
             </p>
             <div className="mt-6 flex items-center gap-3">
               {socials.map(({ label, href, icon }) => (
@@ -81,7 +83,7 @@ export function Footer() {
           <div className="grid grid-cols-2 gap-8 lg:col-span-7 lg:grid-cols-3">
             <div>
               <p className="text-xs font-semibold tracking-label text-sage uppercase">
-                Explore
+                {t.footerExplore}
               </p>
               <ul className="mt-5 space-y-3">
                 {explore.map((item) => (
@@ -99,7 +101,7 @@ export function Footer() {
 
             <div>
               <p className="text-xs font-semibold tracking-label text-sage uppercase">
-                Categories
+                {t.footerCategories}
               </p>
               <ul className="mt-5 space-y-3">
                 {categories.map((item) => (
@@ -117,7 +119,7 @@ export function Footer() {
 
             <div className="col-span-2 lg:col-span-1">
               <p className="text-xs font-semibold tracking-label text-sage uppercase">
-                Contact
+                {t.footerContact}
               </p>
               <ul className="mt-5 space-y-3 text-sm leading-6 text-white/80">
                 <li>hello@krishihaat.com</li>
@@ -130,8 +132,8 @@ export function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col gap-3 border-t border-white/15 pt-6 text-xs tracking-meta text-white/60 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 KrishiHaat. All rights reserved.</p>
-          <p>Grown with farmers, not for them.</p>
+          <p>{t.footerRights}</p>
+          <p>{t.footerGrownWith}</p>
         </div>
       </div>
     </footer>

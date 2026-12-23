@@ -15,7 +15,9 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/site/logo";
+import { LanguageToggle } from "@/components/site/language-toggle";
 import { ThemeToggle } from "@/components/site/theme-toggle";
+import { useLanguage } from "@/lib/i18n";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,13 +28,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
 
-const navItems = [
-  { label: "Harvests", href: "/batches", match: "/batches" },
-  { label: "AI Assistant", href: "/dashboard/assistant", match: "/dashboard/assistant" },
-  { label: "About", href: "/about", match: "/about" },
-];
-
 export function Navbar() {
+  const { copy: t } = useLanguage();
+  const navItems = [
+    { label: t.navHarvests, href: "/batches", match: "/batches" },
+    { label: t.navAssistant, href: "/dashboard/assistant", match: "/dashboard/assistant" },
+    { label: t.navAbout, href: "/about", match: "/about" },
+  ];
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -93,10 +95,11 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
+          <LanguageToggle />
           <ThemeToggle />
           {isPending ? (
             <span className="text-xs tracking-nav text-muted-foreground uppercase">
-              Loading
+              {t.loading}
             </span>
           ) : user ? (
             <DropdownMenu>
@@ -122,7 +125,11 @@ export function Navbar() {
                 <DropdownMenuLabel>
                   <span className="block truncate">{user.name ?? "Account"}</span>
                   <span className="mt-1 inline-block bg-sage px-2 py-0.5 text-xs font-semibold text-primary capitalize">
-                    {role ?? "user"}
+                    {role === "admin"
+                      ? t.roleAdmin
+                      : role === "operator"
+                        ? t.roleOperator
+                        : t.roleUser}
                   </span>
                   <span className="mt-1 block truncate text-xs font-normal text-muted-foreground">
                     {user.email}
@@ -131,34 +138,35 @@ export function Navbar() {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => router.push(dashboardHref)}>
                   <LayoutDashboard className="size-4" />
-                  Dashboard
+                  {t.dashboard}
                 </DropdownMenuItem>
                 {role === "user" ? (
                   <DropdownMenuItem onSelect={() => router.push("/dashboard/user/orders")}>
                     <Package className="size-4" />
-                    My orders
+                    {t.myOrders}
                   </DropdownMenuItem>
                 ) : null}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive" onSelect={handleSignOut}>
                   <LogOut className="size-4" />
-                  Sign out
+                  {t.signOut}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
             <>
               <Button asChild variant="ghost" size="sm" className="rounded-sm">
-                <Link href="/login">Log in</Link>
+                <Link href="/login">{t.login}</Link>
               </Button>
               <Button asChild size="sm" className="rounded-sm px-4">
-                <Link href="/register">Get started</Link>
+                <Link href="/register">{t.getStarted}</Link>
               </Button>
             </>
           )}
         </div>
 
         <div className="flex items-center gap-1 md:hidden">
+          <LanguageToggle />
           <ThemeToggle />
           <Button
             variant="ghost"
@@ -198,7 +206,7 @@ export function Navbar() {
                       router.push(dashboardHref);
                     }}
                   >
-                    Dashboard
+                    {t.dashboard}
                   </Button>
                   <Button
                     variant="ghost"
@@ -206,19 +214,19 @@ export function Navbar() {
                     onClick={handleSignOut}
                   >
                     <LogOut className="size-4" />
-                    Sign out
+                    {t.signOut}
                   </Button>
                 </>
               ) : (
                 <>
                   <Button asChild variant="outline" className="rounded-sm">
                     <Link href="/login" onClick={() => setMobileOpen(false)}>
-                      Log in
+                      {t.login}
                     </Link>
                   </Button>
                   <Button asChild className="rounded-sm">
                     <Link href="/register" onClick={() => setMobileOpen(false)}>
-                      Get started
+                      {t.getStarted}
                     </Link>
                   </Button>
                 </>

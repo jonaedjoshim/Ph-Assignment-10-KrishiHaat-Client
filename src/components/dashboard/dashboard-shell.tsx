@@ -19,6 +19,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/site/logo";
+import { LanguageToggle } from "@/components/site/language-toggle";
 import { ThemeToggle } from "@/components/site/theme-toggle";
 import { authClient } from "@/lib/auth-client";
 import type { AppRole } from "@/lib/session";
@@ -161,6 +162,7 @@ export function DashboardShell({
             </p>
           </div>
           <div className="flex items-center gap-4">
+            <LanguageToggle />
             <ThemeToggle />
             <div className="hidden items-center gap-2 sm:flex">
               {userImage ? (

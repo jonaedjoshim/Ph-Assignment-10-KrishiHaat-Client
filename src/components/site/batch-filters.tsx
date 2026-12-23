@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { districts } from "@/lib/districts";
+import { useLanguage } from "@/lib/i18n";
 
 type Props = {
   search: string;
@@ -34,6 +35,7 @@ const sortOptions = [
 ];
 
 export function BatchFilters({ search, district, category, sort, order }: Props) {
+  const { copy: t } = useLanguage();
   const router = useRouter();
   const [q, setQ] = useState(search);
   const [area, setArea] = useState(district);
@@ -73,25 +75,25 @@ export function BatchFilters({ search, district, category, sort, order }: Props)
       className="mt-10 grid gap-5 border-y border-border py-6 md:grid-cols-12 md:items-end"
     >
       <div className="space-y-2 md:col-span-3">
-        <Label htmlFor="batch-search">Search</Label>
+        <Label htmlFor="batch-search">{t.filterSearch}</Label>
         <Input
           id="batch-search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Crop, code, area, farmer group"
+          placeholder={t.filterPlaceholder}
           className="h-11 rounded-sm bg-card"
           maxLength={80}
         />
       </div>
       <div className="space-y-2 md:col-span-2">
-        <Label htmlFor="batch-category">Category</Label>
+        <Label htmlFor="batch-category">{t.filterCategory}</Label>
         <select
           id="batch-category"
           value={cat}
           onChange={(e) => setCat(e.target.value)}
           className="h-11 w-full rounded-sm border border-input bg-card px-3 text-sm text-foreground"
         >
-          <option value="">All categories</option>
+          <option value="">{t.filterAllCategories}</option>
           {categories.map((c) => (
             <option key={c} value={c}>
               {c}
@@ -100,14 +102,14 @@ export function BatchFilters({ search, district, category, sort, order }: Props)
         </select>
       </div>
       <div className="space-y-2 md:col-span-2">
-        <Label htmlFor="batch-district">District</Label>
+        <Label htmlFor="batch-district">{t.filterDistrict}</Label>
         <select
           id="batch-district"
           value={area}
           onChange={(e) => setArea(e.target.value)}
           className="h-11 w-full rounded-sm border border-input bg-card px-3 text-sm text-foreground"
         >
-          <option value="">All districts</option>
+          <option value="">{t.allDistricts}</option>
           {districts.map((d) => (
             <option key={d} value={d}>
               {d}
@@ -116,7 +118,7 @@ export function BatchFilters({ search, district, category, sort, order }: Props)
         </select>
       </div>
       <div className="space-y-2 md:col-span-3">
-        <Label htmlFor="batch-sort">Sort</Label>
+        <Label htmlFor="batch-sort">{t.filterSort}</Label>
         <select
           id="batch-sort"
           value={sortValue}
@@ -132,7 +134,7 @@ export function BatchFilters({ search, district, category, sort, order }: Props)
       </div>
       <div className="flex gap-3 md:col-span-2">
         <Button type="submit" size="sm" className="h-11 flex-1 rounded-sm">
-          Apply
+          {t.filterApply}
         </Button>
         {hasFilters ? (
           <Button
@@ -142,7 +144,7 @@ export function BatchFilters({ search, district, category, sort, order }: Props)
             className="h-11 rounded-sm"
             onClick={clear}
           >
-            Clear
+            {t.filterClear}
           </Button>
         ) : null}
       </div>

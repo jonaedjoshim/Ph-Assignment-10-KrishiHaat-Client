@@ -4,7 +4,10 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { BatchCard, type BatchCardData } from "@/components/site/batch-card";
 import { MotionReveal } from "@/components/site/motion-reveal";
+import { cookies } from "next/headers";
+
 import { districts } from "@/lib/districts";
+import { COPY } from "@/lib/i18n-copy";
 import { getServerSession, roleHome } from "@/lib/session";
 
 import type { Metadata } from "next";
@@ -48,6 +51,9 @@ export default async function Home() {
     getLatestBatches(),
     getServerSession(),
   ]);
+  const lang =
+    (await cookies()).get("kh-lang")?.value === "bn" ? "bn" : "en";
+  const s = COPY[lang];
   const role = session?.user.role ?? "user";
   const sellHref = session
     ? role === "operator"
@@ -71,22 +77,20 @@ export default async function Home() {
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
           <MotionReveal className="flex h-full flex-col justify-center lg:col-span-7">
             <p className="text-label font-semibold tracking-label text-primary uppercase">
-              Rajshahi · Himsagar · June
+              {s.heroEyebrow}
             </p>
             <h1 className="mt-6 max-w-4xl font-heading text-5xl leading-hero font-semibold tracking-display sm:text-6xl lg:text-7xl">
-              The harvest,
+              {s.heroLine1}
               <br />
-              before it is <span className="text-accent italic">picked.</span>
+              {s.heroLine2Pre} <span className="text-accent italic">{s.heroPicked}</span>
             </h1>
             <p className="mt-8 max-w-xl text-base leading-8 text-muted-foreground sm:text-lg">
-              Reserve mangoes, rice and honey straight from verified farmer
-              groups. You pay now, they harvest with confidence, and the freshest
-              produce reaches your door.
+              {s.heroSub}
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-4">
               <Button asChild size="lg" className="rounded-sm px-7">
                 <Link href="/batches">
-                  Browse harvests
+                  {s.browseHarvests}
                   <ArrowUpRight className="size-4" />
                 </Link>
               </Button>
@@ -96,7 +100,7 @@ export default async function Home() {
                 variant="outline"
                 className="rounded-sm border-foreground/25 bg-transparent px-7 hover:bg-sage hover:text-primary"
               >
-                <Link href={sellHref}>Sell your harvest</Link>
+                <Link href={sellHref}>{s.sellYourHarvest}</Link>
               </Button>
             </div>
 
@@ -111,7 +115,7 @@ export default async function Home() {
               <input
                 id="home-search"
                 name="search"
-                placeholder="Search crop, district or farm…"
+                placeholder={s.searchPlaceholder}
                 className="min-w-0 flex-1 bg-transparent px-3 text-sm outline-none"
               />
               <label htmlFor="home-district" className="sr-only">
@@ -123,7 +127,7 @@ export default async function Home() {
                 defaultValue=""
                 className="hidden border-l border-border bg-transparent px-3 text-sm sm:block"
               >
-                <option value="">All districts</option>
+                <option value="">{s.allDistricts}</option>
                 {districts.map((district) => (
                   <option key={district} value={district}>
                     {district}
@@ -131,7 +135,7 @@ export default async function Home() {
                 ))}
               </select>
               <Button type="submit" size="sm" className="shrink-0 rounded-sm">
-                Search harvests
+                {s.searchHarvests}
               </Button>
             </form>
           </MotionReveal>
@@ -145,12 +149,10 @@ export default async function Home() {
             />
             <div className="mt-6 border-l-4 border-accent bg-sage px-6 py-5 sm:px-8 sm:py-6">
               <p className="font-heading text-2xl leading-tight text-primary sm:text-3xl">
-                2,000 kg reserved
-                <br />
-                before picking.
+                {s.heroStatBig}
               </p>
               <p className="mt-2 text-xs tracking-meta text-primary/70 uppercase">
-                Barind Mango Growers · Rajshahi
+                {s.heroStatSmall}
               </p>
             </div>
           </MotionReveal>
@@ -161,9 +163,9 @@ export default async function Home() {
       <section className="border-y border-border bg-card">
         <div className="mx-auto grid max-w-350 gap-px px-6 sm:grid-cols-3 lg:px-12">
           {[
-            ["01", "Direct from the grower"],
-            ["02", "Verified farmer groups"],
-            ["03", "Paid before harvest"],
+            ["01", s.trust1],
+            ["02", s.trust2],
+            ["03", s.trust3],
           ].map(([number, label]) => (
             <div
               key={number}
@@ -194,23 +196,21 @@ export default async function Home() {
 
           <div className="lg:col-span-7 lg:pt-10">
             <p className="text-label font-semibold tracking-label text-primary uppercase">
-              A shorter journey
+              {s.storyEyebrow}
             </p>
             <h2 className="mt-5 max-w-2xl font-heading text-4xl leading-section font-semibold tracking-heading sm:text-5xl">
-              Three middlemen used to stand between this field and your kitchen.
+              {s.storyHeading1} {s.storyHeading2} {s.storyHeading3}
             </h2>
             <p className="mt-7 max-w-xl text-base leading-8 text-muted-foreground">
-              KrishiHaat removes the guesswork. The grower knows the demand
-              before picking. You know the farm, the date and the price. Nobody
-              hides behind a label.
+              {s.storyPara}
             </p>
 
             <ol id="how-it-works" className="mt-12 space-y-7">
               {[
-                ["Choose a Harvest", "Pick an open harvest batch from a crop you love."],
-                ["Pre-order in kg", "Reserve the exact kilos you need — from the batch minimum upward."],
-                ["Pay Securely", "Pay the full amount online with SSLCommerz; stock is reserved only after a validated payment."],
-                ["Get It Delivered After Harvest", "The farmer harvests, dispatches and delivers — track every step in your orders."],
+                [s.step1Title, s.step1Body],
+                [s.step2Title, s.step2Body],
+                [s.step3Title, s.step3Body],
+                [s.step4Title, s.step4Body],
               ].map(([title, copy], index) => (
                 <li key={title} className="grid grid-cols-step gap-6">
                   <span className="pt-1 font-heading text-sm text-accent">
@@ -237,14 +237,15 @@ export default async function Home() {
           <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-5">
               <p className="text-label font-semibold tracking-label text-sage uppercase">
-                In season now
+                {s.greenEyebrow}
               </p>
               <h2 className="mt-5 font-heading text-4xl leading-section tracking-heading sm:text-5xl">
-                Mango, lychee, aromatic rice.
+                {s.greenHeading1}
+                <br />
+                {s.greenHeading2}
               </h2>
               <p className="mt-6 max-w-sm text-sm leading-7 text-white/70">
-                Each batch carries the farm name, the harvest date and the exact
-                price per kilo. Nothing is hidden until it reaches your plate.
+                {s.greenPara}
               </p>
             </div>
 
@@ -283,15 +284,15 @@ export default async function Home() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <p className="text-label font-semibold tracking-label text-primary uppercase">
-              Open harvest batches
+              {s.dynEyebrow}
             </p>
             <h2 className="mt-4 max-w-2xl font-heading text-4xl leading-section font-semibold tracking-heading text-primary sm:text-5xl">
-              Fresh from the field, still growing.
+              {s.dynTitle1} {s.dynTitle2}
             </h2>
           </div>
           <Button asChild variant="outline" className="rounded-sm">
             <Link href="/batches">
-              Browse all harvests
+              {s.browseAll}
               <ArrowUpRight className="size-4" />
             </Link>
           </Button>
@@ -319,13 +320,13 @@ export default async function Home() {
       <section className="mx-auto max-w-350 px-6 py-24 lg:px-12 lg:py-32">
         <div className="flex flex-col gap-8 border-t border-border pt-10 sm:flex-row sm:items-end sm:justify-between">
           <h2 className="max-w-3xl font-heading text-4xl leading-section tracking-heading sm:text-5xl">
-            Know the farm.
+            {s.knowFarm}
             <br />
-            <span className="text-accent italic">Trust the harvest.</span>
+            <span className="text-accent italic">{s.trustHarvest}</span>
           </h2>
           <Button asChild size="lg" className="w-fit rounded-sm px-7" variant="outline">
             <Link href="/batches">
-              Explore open batches
+              {s.exploreBatches}
               <ArrowUpRight className="size-4" />
             </Link>
           </Button>

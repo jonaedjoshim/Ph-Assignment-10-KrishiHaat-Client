@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { Suspense } from "react";
+
+import { COPY } from "@/lib/i18n-copy";
 
 import { Button } from "@/components/ui/button";
 
@@ -248,23 +251,27 @@ async function BatchesContent({
   );
 }
 
-export default function BatchesPage({
+export default async function BatchesPage({
   searchParams,
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  const lang =
+    (await cookies()).get("kh-lang")?.value === "bn" ? "bn" : "en";
+  const s = COPY[lang];
+
   return (
     <main>
       <section className="mx-auto max-w-350 px-6 pt-14 pb-10 lg:px-12 lg:pt-20">
         <p className="text-label font-semibold tracking-label text-primary uppercase">
-          Open harvests
+          {s.batchesEyebrow}
         </p>
         <h1 className="mt-5 max-w-4xl font-heading text-5xl leading-hero tracking-display sm:text-6xl">
-          This week&apos;s <span className="text-accent italic">fields.</span>
+          {s.batchesTitlePre}{" "}
+          <span className="text-accent italic">{s.batchesTitleAccent}</span>
         </h1>
         <p className="mt-6 max-w-xl text-base leading-8 text-muted-foreground">
-          Every batch names its grower, harvest date and price per kilo. Reserve
-          before picking, then receive it fresh.
+          {s.batchesSub}
         </p>
       </section>
 
